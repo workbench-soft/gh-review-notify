@@ -1,4 +1,5 @@
 #!/bin/bash
+# Generated from src/*.sh by scripts/build.sh; edit those modules.
 # Shows a macOS notification for each review and comment another person leaves
 # on a pull request you opened, joined or were asked to review.
 # macOS runs this with bash 3.2: no associative arrays, no mapfile.
@@ -14,6 +15,7 @@ cache_dir="${XDG_CACHE_HOME:-$HOME/.cache}/gh-review-notify"
 seen_file="$cache_dir/seen.txt"
 updated_cache="$cache_dir/pr-updated.tsv"
 requests_cache="$cache_dir/review-requests.tsv"
+pending_file="$cache_dir/pending.tsv"
 lock_dir="$cache_dir/lock"
 log_file="$HOME/Library/Logs/gh-review-notify.log"
 
@@ -61,7 +63,7 @@ main() {
 
   events_file="$work_dir/events.tsv"
   : > "$events_file"
-  touch "$updated_cache" "$requests_cache"
+  touch "$updated_cache" "$requests_cache" "$pending_file"
 
   my_login=$(gh api user --jq .login) || fail "Could not read your GitHub login. Check the network, or run gh auth login."
   since_time=$(date -u -v-"${lookback_days}"d +%Y-%m-%dT%H:%M:%SZ)
@@ -72,14 +74,21 @@ main() {
   if ! list_involved_prs || ! collect_review_requests || ! collect_pr_events; then
     fail "A GitHub call failed. The next run tries again."
   fi
-  keep_unseen_events
-  [ "$seeding" = 0 ] && deliver_notifications
+  prepare_pending
+  # Cache only events already durable in the pending queue.
+  mv "$work_dir/next-updated.tsv" "$updated_cache" || fail "Could not save the PR cache."
+  mv "$work_dir/request-scopes.tsv" "$requests_cache" || fail "Could not save the request cache."
+  delivery_status=0
+  if [ "$seeding" = 0 ]; then
+    deliver_notifications || delivery_status=1
+    save_pending || fail "Could not save pending notifications. The next run tries again."
+  fi
 
   # Rewrites the file only once it outgrows 3000 keys, about 250 KB, not on every run.
   [ "$(wc -l < "$seen_file")" -gt 3000 ] && tail -n 3000 "$seen_file" > "$seen_file.trim" && mv "$seen_file.trim" "$seen_file"
   [ "$seeding" = 1 ] && echo "Seeded $(wc -l < "$seen_file" | tr -d ' ') past events. Only new ones will pop up."
   finished=1
-  exit 0
+  exit "$delivery_status"
 }
 
 # The log gets a line each failed run, and the time tells when the trouble began.
@@ -102,7 +111,8 @@ TEXT
 }
 
 send_test_notification() {
-  show_notification "gh-review-notify" "$(date +%H:%M)" "Notifications are working" "https://github.com/notifications"
+  show_notification "gh-review-notify" "$(date +%H:%M)" "Notifications are working" "https://github.com/notifications" ||
+    fail "Notification helper failed. Check terminal-notifier or osascript, then try --test again."
   echo "Sent a test notification. Nothing on screen means macOS is blocking it:"
   echo "System Settings > Notifications > terminal-notifier > Allow notifications."
 }
@@ -116,6 +126,7 @@ print_status() {
   echo "account:  $(gh api user --jq .login 2> /dev/null || echo 'none, gh is offline or logged out')"
   echo "last run: $(stat -f %Sm "$updated_cache" 2> /dev/null || echo never)"
   echo "seen:     $( (wc -l 2> /dev/null < "$seen_file" || echo 0) | tr -d ' ') events, looking $lookback_days days back, bots=$show_bots"
+  echo "pending:  $( (wc -l 2> /dev/null < "$pending_file" || echo 0) | tr -d ' ') events waiting for notification delivery"
   echo "log:      $log_file"
 }
 
@@ -188,7 +199,7 @@ collect_review_requests() {
     printf '%s#review-requested\trequest\t%s\t%s\t%s\t%s\t%s\n' \
       "$url" "$updated" "$author" "$pr_ref" "$author" "$title" >> "$events_file"
   done < "$work_dir/request-hits.tsv"
-  mv "$work_dir/request-scopes.tsv" "$requests_cache"
+  return 0
 }
 
 request_scope() { # PR url; prints personal or team
@@ -224,7 +235,7 @@ collect_pr_events() {
     [ "$fetched" = 1 ] || [ "$seeding" = 0 ] || return 1
     [ "$fetched" = 1 ] && printf '%s\t%s\n' "$url" "$updated" >> "$work_dir/next-updated.tsv"
   done < "$work_dir/watched.tsv"
-  mv "$work_dir/next-updated.tsv" "$updated_cache"
+  return 0
 }
 
 # Prints a row per review or comment by another person:
@@ -268,50 +279,77 @@ pr_event_rows() { # title, PR author
     | @tsv' "$work_dir/diff.json" 2> /dev/null
 }
 
-# Copies events whose key is not in seen.txt to fresh.tsv, and adds the keys to seen.txt.
-keep_unseen_events() {
-  : > "$work_dir/fresh.tsv"
-  awk -F'\t' -v seen="$seen_file" -v fresh="$work_dir/fresh.tsv" '
+# Persist payloads before delivery: updatedAt may never change again after a failed helper.
+prepare_pending() {
+  awk -F'\t' -v seen="$seen_file" '
     FILENAME == seen { known[$0]; next }
     $1 == "" || $1 in known { next }
-    { known[$1]; print $1 >> seen; print > fresh }
-  ' "$seen_file" "$events_file"
+    { known[$1]; print }
+  ' "$seen_file" "$pending_file" "$events_file" > "$work_dir/fresh.tsv" ||
+    fail "Could not prepare pending notifications."
+  if [ "$seeding" = 1 ]; then
+    cut -f1 "$work_dir/fresh.tsv" >> "$seen_file" || fail "Could not seed past events."
+  fi
+  save_pending || fail "Could not save pending notifications. No notifications were sent."
+}
+
+# Atomic replacement leaves undelivered rows available after a crash or helper error.
+save_pending() {
+  awk -F'\t' -v seen="$seen_file" '
+    FILENAME == seen { known[$0]; next }
+    $1 != "" && !($1 in known) { print }
+  ' "$seen_file" "$work_dir/fresh.tsv" > "$pending_file.next" &&
+    mv "$pending_file.next" "$pending_file"
+}
+
+delivery_failed() {
+  echo "$(date '+%F %T') Notification helper failed for $1. Kept pending for the next check." >&2
 }
 
 deliver_notifications() {
-  local count url rows last who
-  # An approval or a change request comes on its own, so a pile of comments can't hide it.
+  local count url rows last who failed=0
+  # An approval or a change request stays separate from a batch of comments.
   awk -F'\t' '$2 != "comment"' "$work_dir/fresh.tsv" > "$work_dir/alone.tsv"
   awk -F'\t' '$2 == "comment"' "$work_dir/fresh.tsv" > "$work_dir/comments.tsv"
-  notify_each "$work_dir/alone.tsv"
-
-  # A reviewer who leaves 10 inline comments at once gets 1 notification.
-  awk -F'\t' '{ split($1, a, "#"); print a[1] }' "$work_dir/comments.tsv" | sort | uniq -c |
-    while read -r count url; do
-      rows="$work_dir/pr-comments.tsv"
-      awk -F'\t' -v u="$url#" 'index($1, u) == 1' "$work_dir/comments.tsv" > "$rows"
-      if [ "$count" -le 4 ]; then
-        notify_each "$rows"
-        continue
-      fi
-      last=$(sort -t$'\t' -k3,3 "$rows" | tail -1)
-      who=$(cut -f4 "$rows" | sort -u | paste -sd "," - | sed 's/,/, /g')
-      show_notification "💬 $count new comments · $(cut -f5 <<< "$last")" \
-        "$(subtitle_for "$who" "$(cut -f6 <<< "$last")" "$(cut -f3 <<< "$last")")" \
-        "$(from_tsv "$(cut -f7 <<< "$last")")" "$url"
-    done
+  notify_each "$work_dir/alone.tsv" || failed=1
+  awk -F'\t' '{ split($1, a, "#"); print a[1] }' "$work_dir/comments.tsv" |
+    sort | uniq -c > "$work_dir/groups.tsv"
+  while read -r count url; do
+    rows="$work_dir/pr-comments.tsv"
+    awk -F'\t' -v u="$url#" 'index($1, u) == 1' "$work_dir/comments.tsv" > "$rows"
+    if [ "$count" -le 4 ]; then
+      notify_each "$rows" || failed=1
+      continue
+    fi
+    last=$(sort -t$'\t' -k3,3 "$rows" | tail -1)
+    who=$(cut -f4 "$rows" | sort -u | paste -sd "," - | sed 's/,/, /g')
+    if show_notification "💬 $count new comments · $(cut -f5 <<< "$last")" \
+      "$(subtitle_for "$who" "$(cut -f6 <<< "$last")" "$(cut -f3 <<< "$last")")" \
+      "$(from_tsv "$(cut -f7 <<< "$last")")" "$url"; then
+      cut -f1 "$rows" >> "$seen_file" || failed=1
+    else
+      delivery_failed "$(cut -f5 <<< "$last")"
+      failed=1
+    fi
+  done < "$work_dir/groups.tsv"
+  return "$failed"
 }
 
-notify_each() { # rows file
-  local key kind when actor pr pr_author text
+notify_each() {
+  local key kind when actor pr pr_author text failed=0
   while IFS=$'\t' read -r key kind when actor pr pr_author text; do
-    show_notification "$(kind_label "$kind") · $pr" "$(subtitle_for "$actor" "$pr_author" "$when")" \
-      "$(from_tsv "$text")" "${key%#review-requested}"
+    if show_notification "$(kind_label "$kind") · $pr" \
+      "$(subtitle_for "$actor" "$pr_author" "$when")" \
+      "$(from_tsv "$text")" "${key%#review-requested}"; then
+      printf '%s\n' "$key" >> "$seen_file" || failed=1
+    else
+      delivery_failed "$pr"
+      failed=1
+    fi
   done < "$1"
+  return "$failed"
 }
 
-# jq turns line breaks into spaces before @tsv, so a doubled backslash is the
-# one escape left to undo.
 from_tsv() { # text from a TSV row
   printf '%s' "$1" | sed 's/\\\\/\\/g'
 }

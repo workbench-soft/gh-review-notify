@@ -1,0 +1,72 @@
+# shellcheck shell=bash disable=SC2034,SC2154,SC2329
+main() {
+  case "${1:-}" in
+    --test)
+      send_test_notification
+      exit 0
+      ;;
+    --status)
+      print_status
+      exit 0
+      ;;
+    -h | --help)
+      print_usage
+      exit 0
+      ;;
+    "") ;;
+    *)
+      echo "Unknown option: $1" >&2
+      print_usage >&2
+      exit 2
+      ;;
+  esac
+
+  trim_log
+  # launchd gives the agent the PATH above, not the one of your shell.
+  command -v gh > /dev/null || fail "gh is not in /opt/homebrew/bin or /usr/local/bin, where the agent looks. Install it with: brew install gh"
+  command -v jq > /dev/null || fail "jq is not in /opt/homebrew/bin or /usr/local/bin, where the agent looks. Install it with: brew install jq"
+  # A bad value would reach date and gh, and the run would blame GitHub.
+  case "$lookback_days" in '' | *[!0-9]* | 0) fail "GH_REVIEW_NOTIFY_DAYS takes whole days, such as 3." ;; esac
+  case "$show_bots" in 0 | 1) ;; *) fail "GH_REVIEW_NOTIFY_BOTS takes 0 or 1." ;; esac
+
+  # umask covers new files only, so an older install gets its folder closed here.
+  mkdir -p "$cache_dir" && chmod 700 "$cache_dir"
+  take_lock || exit 0
+  work_dir=$(mktemp -d)
+  seeding=0
+  finished=0
+  trap clean_up EXIT
+  if [ ! -f "$seen_file" ]; then
+    seeding=1
+    : > "$seen_file"
+  fi
+
+  events_file="$work_dir/events.tsv"
+  : > "$events_file"
+  touch "$updated_cache" "$requests_cache" "$pending_file"
+
+  my_login=$(gh api user --jq .login) || fail "Could not read your GitHub login. Check the network, or run gh auth login."
+  since_time=$(date -u -v-"${lookback_days}"d +%Y-%m-%dT%H:%M:%SZ)
+  since_date=$(date -u -v-"${lookback_days}"d +%Y-%m-%d)
+
+  # A failed search would read as "no PRs" and wipe the caches. On the first run
+  # any failed call would leave events unseen, and the next run would show them.
+  if ! list_involved_prs || ! collect_review_requests || ! collect_pr_events; then
+    fail "A GitHub call failed. The next run tries again."
+  fi
+  prepare_pending
+  # Cache only events already durable in the pending queue.
+  mv "$work_dir/next-updated.tsv" "$updated_cache" || fail "Could not save the PR cache."
+  mv "$work_dir/request-scopes.tsv" "$requests_cache" || fail "Could not save the request cache."
+  delivery_status=0
+  if [ "$seeding" = 0 ]; then
+    deliver_notifications || delivery_status=1
+    save_pending || fail "Could not save pending notifications. The next run tries again."
+  fi
+
+  # Rewrites the file only once it outgrows 3000 keys, about 250 KB, not on every run.
+  [ "$(wc -l < "$seen_file")" -gt 3000 ] && tail -n 3000 "$seen_file" > "$seen_file.trim" && mv "$seen_file.trim" "$seen_file"
+  [ "$seeding" = 1 ] && echo "Seeded $(wc -l < "$seen_file" | tr -d ' ') past events. Only new ones will pop up."
+  finished=1
+  exit "$delivery_status"
+}
