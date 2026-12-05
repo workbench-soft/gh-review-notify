@@ -1,0 +1,21 @@
+# Reliable desktop notification delivery
+
+Audit finding C02: a failed notification helper must not mark an event seen.
+
+- Persist the full pending event payload before calling a notification helper.
+- Append seen keys only after the helper exits successfully. This acknowledges the
+  helper, not that macOS displayed a banner or that someone read it.
+- Keep failures across restarts even when the PR's `updatedAt` is unchanged or the
+  original event is outside the next search window. Retry on the next successful check.
+- For a grouped notification, acknowledge all included keys together after success.
+- Failed delivery exits nonzero, logs a useful reason, and appears in `--status` as pending.
+- `--test` exits nonzero when its helper fails and does not print a success claim.
+- The first successful run still seeds old events without notifying.
+- Queued payloads may contain private PR text. Keep the cache directory private
+  and use atomic replacement for the queue.
+- A crash between successful delivery and recording its key can repeat a notification.
+  Retaining an unconfirmed event takes priority over silently losing it.
+
+`src/*.sh` holds the authored modules. `scripts/build.sh` produces the existing
+single-file `gh-review-notify` installer target; lint checks exact generation parity.
+Fixture tests never contact GitHub or send a real desktop notification.
