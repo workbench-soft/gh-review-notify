@@ -49,8 +49,8 @@ flowchart LR
 1. The person runs `gh-review-notify --status` to see the agent, the account
    and the last run.
 2. `gh-review-notify --test` sends a test notification.
-3. With no test notification, the person allows terminal-notifier in System
-   Settings > Notifications.
+3. A failed helper prints an error and leaves events pending. After fixing the helper, `--test` checks it again; the next successful poll retries queued events.
+4. If the helper succeeds but no banner appears, the person allows terminal-notifier in System Settings > Notifications.
 
 ```mermaid
 flowchart TD

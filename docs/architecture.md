@@ -6,7 +6,7 @@ through `terminal-notifier`.
 
 ## Parts
 
-- **`gh-review-notify`** the script. `main` runs the steps below in order.
+- **`gh-review-notify`** the generated installer target. `src/*.sh` holds focused authored modules; `scripts/build.sh` assembles them, and lint checks parity. `main` runs the steps below in order.
 - **`install.sh`** copies the script to `~/.local/bin`, writes the agent plist
   and loads it.
 - **`uninstall.sh`** unloads the agent and deletes the files `install.sh` made.
@@ -34,10 +34,8 @@ flowchart LR
 4. **Read events** `collect_pr_events` reads reviews and comments of each PR
    whose `updatedAt` moved, or every PR on a seed. A conversation comment
    counts when it was written in the last 3 days, whatever its last edit.
-5. **Drop seen events** `keep_unseen_events` checks each event key against
-   `seen.txt`.
-6. **Notify** `deliver_notifications` shows approvals alone and folds more
-   than 4 comments on a PR into 1.
+5. **Queue events** `prepare_pending` merges saved payloads with new events, drops keys in `seen.txt`, then atomically persists the pending queue before advancing PR caches.
+6. **Notify** `deliver_notifications` shows approvals alone and folds more than 4 comments on a PR into 1. Successful helper calls append their keys to `seen.txt`; failed events remain queued.
 
 ```mermaid
 sequenceDiagram
@@ -50,8 +48,10 @@ sequenceDiagram
   S->>G: search PRs, review requests
   S->>C: read pr-updated.tsv
   S->>G: reviews and comments of changed PRs
-  S->>C: compare with seen.txt, append new keys
+  S->>C: persist unseen pending payloads
   S->>N: notifications
+  N-->>S: helper acknowledgement or failure
+  S->>C: record acknowledged keys; retain failures
 ```
 
 ## Data
@@ -59,12 +59,13 @@ sequenceDiagram
 The script keeps its state in `~/.cache/gh-review-notify`, readable by your
 account only, since it lists the URLs of private PRs:
 
-| File                  | Holds                                              |
-| --------------------- | -------------------------------------------------- |
-| `seen.txt`            | the key of each event already shown, the last 3000 |
-| `pr-updated.tsv`      | PR url and the `updatedAt` read last time          |
-| `review-requests.tsv` | PR url, `updatedAt`, and `personal` or `team`      |
-| `lock/`               | present while a run is going                       |
+| File                  | Holds                                                              |
+| --------------------- | ------------------------------------------------------------------ |
+| `seen.txt`            | the key of each seeded or helper-acknowledged event, the last 3000 |
+| `pr-updated.tsv`      | PR url and the `updatedAt` read last time                          |
+| `review-requests.tsv` | PR url, `updatedAt`, and `personal` or `team`                      |
+| `pending.tsv`         | full payloads waiting for acknowledged delivery                    |
+| `lock/`               | present while a run is going                                       |
 
 An event key is the GitHub URL of the review or comment. A review request uses
 the PR URL plus `#review-requested`.
@@ -103,8 +104,7 @@ the PR URL plus `#review-requested`.
 - **Rejected**
   - **TypeScript run by Node** the Mac would need Node through mise for a
     background job.
-  - **Rust** a binary per CPU to build and ship, for a script under 400
-    lines.
+  - **Rust** a binary per CPU to build and ship, for a small background script.
 - **Cost to undo** high. A rewrite of the script and its tests.
 
 ### Delivery: poll GitHub every 3 minutes

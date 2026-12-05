@@ -11,6 +11,7 @@ description = "Lint and format check the scripts and the Markdown"
 # shfmt finds each shell script by its extension or shebang, so a new one can't miss the lint.
 shell = "bash -c"
 run = [
+  "bash scripts/build.sh --check",
   "markdownlint-cli2",
   "shellcheck -S style $(shfmt -f .)",
   "shfmt -i 2 -ci -sr -d .",
@@ -19,7 +20,11 @@ run = [
 
 [tasks.test]
 description = "Run the script against the canned GitHub answers"
-run = "bash tests/run.sh"
+run = ["bash tests/run.sh", "bash tests/delivery-retry.sh", "bash tests/delivery-queue.sh"]
+
+[tasks.build]
+description = "Build the installed single-file script from its source modules"
+run = "bash scripts/build.sh"
 
 [tasks.format]
 description = "Format the scripts and the Markdown"

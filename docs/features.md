@@ -49,8 +49,8 @@ Spec: [review-notifications](../specs/review-notifications.md).
 ## Status and test
 
 - **`--status`** prints the agent state, the account, the last run, the
-  settings and the log path.
-- **`--test`** sends a test notification.
+  settings, pending delivery count and the log path.
+- **`--test`** sends a test notification and exits nonzero if the notification helper fails.
 - **`--help`** lists the options. An unknown option prints the list and
   stops before any GitHub call.
 
@@ -63,3 +63,9 @@ Spec: [review-notifications](../specs/review-notifications.md).
 - **Limits** notes only, with no files to download.
 
 Spec: [releases](../specs/releases.md).
+
+## Delivery recovery
+
+Failed notifications stay in a private queue and retry on the next successful check, even if the PR has not changed. A successful helper call acknowledges its events; macOS notification permissions still control whether a banner appears.
+
+Spec: [delivery-retry](../specs/delivery-retry.md).
