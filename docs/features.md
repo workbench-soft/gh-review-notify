@@ -8,6 +8,8 @@ open PRs. It appears in macOS Notification Center within 3 minutes.
 - **Where** Notification Center. A click opens the comment.
 - **Limits** github.com only. Open PRs updated in the last 3 days, the newest 1,000 per
   search. The log warns at the search limit.
+- **History** acknowledged events stay recorded, even after more than 3,000
+  later events, so changed PRs do not replay them.
 
 Spec: [review-notifications](../specs/review-notifications.md).
 

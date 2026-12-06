@@ -57,7 +57,8 @@ its own, so a pile of comments can't hide it.
 
 The first run records the last 3 days without a sound, so old events don't
 flood the screen. The events already shown are listed in
-`~/.cache/gh-review-notify/seen.txt`.
+`~/.cache/gh-review-notify/seen.txt`. The history retains acknowledged keys
+without a count limit so a changed PR cannot replay an older event.
 
 ## Install
 

@@ -53,3 +53,13 @@ notification shows each one as it arrives.
 - **Changes** use the GitHub CLI's paginated search up to GitHub's 1,000-result limit for every search role. Log a possible truncation at that limit; keep existing ordering, filters and event deduplication.
 - **Acceptance** a search with 101 matches includes the last match; a full 1,000-result search logs a warning; smaller searches stay quiet; failed searches still return failure.
 - **Docs** README, feature docs and changelog.
+
+### 2026-12-06 Retain acknowledged event keys
+
+- **Why** trimming the seen history to 3,000 keys forgets older events that
+  GitHub can still return, causing duplicate notifications on changed PRs.
+- **Changes** retain the existing private key file without a count limit.
+  Keep the on-disk format and delivery retry semantics unchanged.
+- **Acceptance** after more than 3,000 later keys, a previously seeded
+  review remains acknowledged and a changed PR notifies only for new events.
+- **Docs** README, architecture, feature docs and changelog.

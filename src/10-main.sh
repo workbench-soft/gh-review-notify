@@ -64,8 +64,7 @@ main() {
     save_pending || fail "Could not save pending notifications. The next run tries again."
   fi
 
-  # Rewrites the file only once it outgrows 3000 keys, about 250 KB, not on every run.
-  [ "$(wc -l < "$seen_file")" -gt 3000 ] && tail -n 3000 "$seen_file" > "$seen_file.trim" && mv "$seen_file.trim" "$seen_file"
+  # Keep acknowledged keys: GitHub may return an old event again on a changed PR.
   [ "$seeding" = 1 ] && echo "Seeded $(wc -l < "$seen_file" | tr -d ' ') past events. Only new ones will pop up."
   finished=1
   exit "$delivery_status"
