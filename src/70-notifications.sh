@@ -33,7 +33,7 @@ notify_each() {
   while IFS=$'\t' read -r key kind when actor pr pr_author text; do
     if show_notification "$(kind_label "$kind") · $pr" \
       "$(subtitle_for "$actor" "$pr_author" "$when")" \
-      "$(from_tsv "$text")" "${key%#review-requested}"; then
+      "$(from_tsv "$text")" "${key%#review-requested*}"; then
       printf '%s\n' "$key" >> "$seen_file" || failed=1
     else
       delivery_failed "$pr"
