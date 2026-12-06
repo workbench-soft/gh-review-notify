@@ -13,6 +13,8 @@ notification shows each one as it arrives.
 
 - **A review lands** the notification names who approved or asked for changes,
   with an emoji badge.
+- **A repeat request** each later personal review request can show again; an
+  unrelated PR update does not repeat the same request.
 - **A comment burst** many comments from one person come as 1 notification.
 - **Status** `--status` tells what the tool checked last.
 
@@ -41,6 +43,6 @@ notification shows each one as it arrives.
 ### 2026-12-06 Notify on repeat review requests
 
 - **Why** a PR-wide key hides a later request after a reviewer has already been asked once.
-- **Changes** use the latest personal review-request timeline event's ID, actor and time while the reviewer is currently requested. Cache successful lookups, retry failed ones, and keep the notification link on the PR. Quietly migrate a previously acknowledged request when the cached PR timestamp covers that event; preserve pending delivery.
+- **Changes** use the latest personal review-request timeline event's ID, actor and time while the reviewer is currently requested. Cache successful lookups, retry failed ones, and keep the notification link on the PR. Quietly migrate a previously acknowledged request when the cached PR timestamp covers that event; preserve pending delivery. With no legacy timestamp, notify rather than guess which event was acknowledged.
 - **Acceptance** a second request for the same PR notifies once, an unchanged request stays quiet, a team-only request stays quiet, a failed timeline lookup retries, and old acknowledged requests do not pop up during migration.
 - **Docs** README, feature and architecture docs, and changelog.

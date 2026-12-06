@@ -13,7 +13,8 @@ Spec: [review-notifications](../specs/review-notifications.md).
 
 ## Review requests
 
-A notification shows when someone asks you by name to review a PR.
+A notification shows when someone asks you by name to review a PR, including
+a later request for the same PR.
 
 - **Where** Notification Center, with the 👀 badge.
 - **Limits** a request sent to one of your teams stays silent.

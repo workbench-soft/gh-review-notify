@@ -24,6 +24,7 @@ GitHub CLI for each open pull request you take part in:
 
 The script reads the reviews, the comments on the conversation tab and the
 inline comments on the diff. It drops your own and the ones it already showed.
+Each new personal review request can notify again, even on the same PR.
 Each one left gets a notification:
 
 ```text
