@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- **Event decoding** retry a PR when any review or comment response cannot be decoded, keeping valid events from a regular poll and preventing incomplete seeds.
+
 - **Cache setup** stop with an error if the private cache directory cannot be created or protected, before any GitHub request or cache write.
 
 - **Poll recovery** stop before cache changes or GitHub requests when temporary workspace creation fails, and release the lock for the next run.

@@ -40,7 +40,9 @@ regression test checks competing polls, expired empty locks and preservation
 of acknowledged keys after completed seeds or ordinary polls. A failed temporary
 workspace allocation releases the lock without changing caches or calling GitHub.
 If the private cache directory cannot be created or protected, the poll stops
-before acquiring the lock or calling GitHub.
+before acquiring the lock or calling GitHub. An event decoding failure also
+prevents a PR timestamp from advancing. A regular poll retains valid events
+and retries the PR; a seed fails and retries.
 
 - **Where** the install prints "Seeded N past events".
 
