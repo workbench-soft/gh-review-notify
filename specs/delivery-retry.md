@@ -38,3 +38,12 @@ Fixture tests never contact GitHub or send a real desktop notification.
 - **Acceptance** failed writes to the individual, comment or group files return
   failure before any notification helper runs; the pending payload stays available.
 - **Docs** README, feature docs and changelog.
+
+### 2026-12-07 Preserve comments when per-PR grouping fails
+
+- **Why** a failed per-PR row extraction can still trigger a notification with
+  missing or stale content and can report a successful poll.
+- **Acceptance** if row extraction fails, do not notify or acknowledge that
+  group, return failure and retain its queued events. Other successful groups
+  may still be acknowledged normally.
+- **Docs** README, feature docs and changelog.

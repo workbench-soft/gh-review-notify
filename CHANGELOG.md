@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- **Delivery recovery** skip a PR's comments when row extraction fails; retain its queued events and report failure.
+
 - **Delivery recovery** stop with a failure status before calling notification helpers when local grouping files cannot be written; retain queued events for retry.
 
 - **Event decoding** retry a PR when any review or comment response cannot be decoded, keeping valid events from a regular poll and preventing incomplete seeds.

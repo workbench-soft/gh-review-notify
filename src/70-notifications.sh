@@ -9,7 +9,10 @@ deliver_notifications() {
   notify_each "$work_dir/alone.tsv" || failed=1
   while read -r count url; do
     rows="$work_dir/pr-comments.tsv"
-    awk -F'\t' -v u="$url#" 'index($1, u) == 1' "$work_dir/comments.tsv" > "$rows"
+    awk -F'\t' -v u="$url#" 'index($1, u) == 1' "$work_dir/comments.tsv" > "$rows" || {
+      failed=1
+      continue
+    }
     if [ "$count" -le 4 ]; then
       notify_each "$rows" || failed=1
       continue
