@@ -12,6 +12,7 @@ list_involved_prs() {
 search_open_prs() {
   search_prs "$@" --state open --updated ">=$since_date"
 }
+
 # GitHub search also lists a review asked of a team you belong to. Each hit is
 # checked for your own login, and the answer holds until the PR changes again.
 collect_review_requests() {
