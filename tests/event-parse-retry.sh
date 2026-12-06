@@ -23,7 +23,7 @@ gh() {
   case "$3" in
     */reviews\?*) kind=reviews ;;
     */issues/*/comments\?*) kind=conversation ;;
-    */pulls/*/comments\?*) kind=diff ;;
+    */pulls/*/comments\?*) kind=inline_comments ;;
     *) return 1 ;;
   esac
   if [ "$kind" = "$bad" ]; then
@@ -34,7 +34,7 @@ gh() {
   fi
 }
 
-for bad in reviews conversation diff; do
+for bad in reviews conversation inline_comments; do
   seeding=0
   : > "$events_file"
   collect_pr_events || exit 1
