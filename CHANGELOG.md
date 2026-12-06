@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- **Search coverage** check up to 1,000 PRs per search instead of 100, with a log warning if GitHub's result limit is reached.
+
 - **Review requests** a repeat request on the same PR now gets its own notification; unrelated updates do not repeat an acknowledged request.
 
 - **Delivery recovery** failed notification helpers leave events in a private durable queue, with a pending count and retry on the next check. Only acknowledged events are marked seen; `--test` reports helper failures. The installed single-file script is generated from focused source modules.

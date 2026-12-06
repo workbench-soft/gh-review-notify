@@ -6,8 +6,8 @@ A notification shows each review and comment another person leaves on your
 open PRs. It appears in macOS Notification Center within 3 minutes.
 
 - **Where** Notification Center. A click opens the comment.
-- **Limits** github.com only. Open PRs updated in the last 3 days, the newest 100 per
-  search.
+- **Limits** github.com only. Open PRs updated in the last 3 days, the newest 1,000 per
+  search. The log warns at the search limit.
 
 Spec: [review-notifications](../specs/review-notifications.md).
 
@@ -17,7 +17,7 @@ A notification shows when someone asks you by name to review a PR, including
 a later request for the same PR.
 
 - **Where** Notification Center, with the 👀 badge.
-- **Limits** a request sent to one of your teams stays silent.
+- **Limits** a request sent to one of your teams stays silent. The search reads up to 1,000 PRs and logs possible truncation at that limit.
 
 Spec: [review-notifications](../specs/review-notifications.md).
 
