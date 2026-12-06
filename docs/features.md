@@ -42,9 +42,8 @@ workspace allocation releases the lock without changing caches or calling GitHub
 If the private cache directory cannot be created or protected, the poll stops
 before acquiring the lock or calling GitHub. If history, event or cache file
 initialization fails, the poll releases the lock and stops before GitHub calls.
-An event decoding failure also
-prevents a PR timestamp from advancing. A regular poll retains valid events
-and retries the PR; a seed fails and retries.
+An event decoding failure also prevents a PR timestamp from advancing. A regular
+poll retains valid events and retries the PR; a seed fails and retries.
 
 - **Where** the install prints "Seeded N past events".
 
