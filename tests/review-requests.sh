@@ -51,6 +51,11 @@ check test ! -s "$NOTIFICATIONS"
 # An upgrade with an acknowledged legacy key and matching cache stays quiet.
 printf '%s#review-requested\n' "$url" > "$seen"
 printf '%s\t2025-10-29T10:00:00Z\tpersonal\n' "$url" > "$XDG_CACHE_HOME/gh-review-notify/review-requests.tsv"
+touch "$timeline.fail"
+poll
+check test "$result" = 0
+check test ! -s "$NOTIFICATIONS"
+rm "$timeline.fail"
 poll
 check test "$result" = 0
 check test ! -s "$NOTIFICATIONS"

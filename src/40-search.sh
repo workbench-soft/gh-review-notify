@@ -31,6 +31,7 @@ collect_review_requests() {
     [ "$previous" = "$updated" ] && scope=$cached_scope
     [ -n "$scope" ] || scope=$(request_scope "$url") || {
       [ "$seeding" = 0 ] || return 1
+      keep_legacy_request_scope "$url" "$previous" "$cached_scope"
       continue
     }
     if [ "$scope" != team ]; then
@@ -38,6 +39,7 @@ collect_review_requests() {
       if [ "$scope" != personal-v2 ] || [ "$seeding" = 1 ]; then
         collect_request_event "$url" "$title" "$author" "$previous" "$cached_scope" || {
           [ "$seeding" = 0 ] || return 1
+          keep_legacy_request_scope "$url" "$previous" "$cached_scope"
           continue
         }
       fi
@@ -46,6 +48,13 @@ collect_review_requests() {
     printf '%s\t%s\t%s\n' "$url" "$updated" "$scope" >> "$work_dir/request-scopes.tsv"
   done < "$work_dir/request-hits.tsv"
   return 0
+}
+
+# Keep the migration timestamp through a failed lookup; personal is never a v2 cache hit.
+keep_legacy_request_scope() {
+  if [ "$3" = personal ]; then
+    printf '%s\t%s\t%s\n' "$1" "$2" "$3" >> "$work_dir/request-scopes.tsv"
+  fi
 }
 
 # Fetch the latest named request, not the PR's unrelated updatedAt timestamp.
