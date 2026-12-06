@@ -30,7 +30,7 @@ main() {
   case "$show_bots" in 0 | 1) ;; *) fail "GH_REVIEW_NOTIFY_BOTS takes 0 or 1." ;; esac
 
   # umask covers new files only, so an older install gets its folder closed here.
-  mkdir -p "$cache_dir" && chmod 700 "$cache_dir"
+  mkdir -p "$cache_dir" && chmod 700 "$cache_dir" || fail "Could not prepare the private cache directory."
   take_lock || exit 0
   work_dir=$(mktemp -d) || {
     rmdir "$lock_dir"

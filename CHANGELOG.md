@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- **Cache setup** stop with an error if the private cache directory cannot be created or protected, before any GitHub request or cache write.
+
 - **Poll recovery** stop before cache changes or GitHub requests when temporary workspace creation fails, and release the lock for the next run.
 
 - **Tests** protect poll lock exclusion, expired lock recovery and seed cleanup against regressions.
