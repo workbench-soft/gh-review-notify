@@ -72,3 +72,12 @@ notification shows each one as it arrives.
   lock can be recovered, failed seed cleanup removes its incomplete history,
   and completed seed or ordinary poll cleanup retains acknowledged keys.
 - **Docs** README, feature docs and changelog.
+
+### 2026-12-07 Stop when poll workspace creation fails
+
+- **Why** a failed temporary directory allocation leaves the poll using invalid
+  paths and potentially changing its caches before it can complete.
+- **Acceptance** allocation failure exits nonzero, releases the acquired lock,
+  leaves existing cache files unchanged and makes no GitHub requests. A later
+  poll can acquire the lock again.
+- **Docs** README, feature docs and changelog.

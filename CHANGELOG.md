@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- **Poll recovery** stop before cache changes or GitHub requests when temporary workspace creation fails, and release the lock for the next run.
+
 - **Tests** protect poll lock exclusion, expired lock recovery and seed cleanup against regressions.
 
 - **Tests** protect notification queue deduplication, original pending payloads and partial acknowledgement against regressions.

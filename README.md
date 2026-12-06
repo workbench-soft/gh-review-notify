@@ -137,7 +137,8 @@ It works with github.com only. Enterprise hosts are out.
 `terminal-notifier`, so it runs on Windows too. The queue regression test checks
 that re-fetched events do not duplicate pending notifications and that partial
 acknowledgement retains the other events. The poll lock test checks fresh-lock
-exclusion, expired-lock recovery and seed cleanup. mise pins `jq` and the linters.
+exclusion, expired-lock recovery, seed cleanup and failed temporary workspace
+allocation. mise pins `jq` and the linters.
 
 ```sh
 mise run lint                # shellcheck, shfmt, markdownlint and oxfmt
