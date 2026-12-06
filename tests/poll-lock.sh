@@ -40,4 +40,49 @@ check_cleanup() {
 check_cleanup 1 0
 check_cleanup 1 1
 check_cleanup 0 0
-echo 'Pass: poll lock exclusion, expired lock recovery and seed cleanup'
+# A failed allocation must not enter the poll or touch existing cache data.
+# shellcheck source=src/10-main.sh
+source "$(dirname "$0")/../src/10-main.sh"
+cache_dir="$root/cache"
+log_file="$root/log"
+updated_cache="$root/updated.tsv"
+requests_cache="$root/requests.tsv"
+pending_file="$root/pending.tsv"
+lookback_days=3
+show_bots=0
+for cache in "$updated_cache" "$requests_cache" "$pending_file"; do
+  printf '%s\n' preserved > "$cache"
+done
+mkdir "$root/failed-work"
+if (
+  # Return a sandbox path so a regression cannot write outside the test.
+  mktemp() {
+    printf '%s\n' "$root/failed-work"
+    return 1
+  }
+  gh() {
+    touch "$root/api-called"
+    return 1
+  }
+  jq() { return 0; }
+  fail() {
+    echo "$1" >&2
+    exit 1
+  }
+  main
+) > "$root/error" 2>&1; then
+  echo 'Poll succeeded despite failed workspace allocation' >&2
+  exit 1
+fi
+grep -q 'Could not create the temporary poll workspace' "$root/error"
+test ! -e "$root/api-called"
+test ! -e "$lock_dir"
+test -d "$root/failed-work"
+test ! -e "$root/failed-work/events.tsv"
+test "$(cat "$seen_file")" = acknowledged
+for cache in "$updated_cache" "$requests_cache" "$pending_file"; do
+  test "$(cat "$cache")" = preserved
+done
+take_lock || exit 1
+rmdir "$lock_dir"
+echo 'Pass: poll lock, seed cleanup and workspace allocation failure'

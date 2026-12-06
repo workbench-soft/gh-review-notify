@@ -52,7 +52,10 @@ main() {
   # umask covers new files only, so an older install gets its folder closed here.
   mkdir -p "$cache_dir" && chmod 700 "$cache_dir"
   take_lock || exit 0
-  work_dir=$(mktemp -d)
+  work_dir=$(mktemp -d) || {
+    rmdir "$lock_dir"
+    fail "Could not create the temporary poll workspace."
+  }
   seeding=0
   finished=0
   trap clean_up EXIT
