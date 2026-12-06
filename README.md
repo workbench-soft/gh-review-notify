@@ -138,7 +138,8 @@ It works with github.com only. Enterprise hosts are out.
 that re-fetched events do not duplicate pending notifications and that partial
 acknowledgement retains the other events. The poll lock test checks fresh-lock
 exclusion, expired-lock recovery, seed cleanup and failed temporary workspace
-allocation. mise pins `jq` and the linters.
+allocation. The cache setup test checks that a directory or permission failure
+stops before GitHub calls or cache writes. mise pins `jq` and the linters.
 
 ```sh
 mise run lint                # shellcheck, shfmt, markdownlint and oxfmt
