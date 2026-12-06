@@ -63,3 +63,12 @@ notification shows each one as it arrives.
 - **Acceptance** after more than 3,000 later keys, a previously seeded
   review remains acknowledged and a changed PR notifies only for new events.
 - **Docs** README, architecture, feature docs and changelog.
+
+### 2026-12-06 Protect poll lock and seed cleanup
+
+- **Why** overlapping polls can deliver the same event twice, and a failed
+  initial poll must not leave an incomplete acknowledgement history.
+- **Acceptance** a second poll cannot acquire a fresh lock, an expired empty
+  lock can be recovered, failed seed cleanup removes its incomplete history,
+  and completed seed or ordinary poll cleanup retains acknowledged keys.
+- **Docs** README, feature docs and changelog.
