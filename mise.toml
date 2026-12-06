@@ -20,7 +20,7 @@ run = [
 
 [tasks.test]
 description = "Run the script against the canned GitHub answers"
-run = ["bash tests/run.sh", "bash tests/delivery-retry.sh", "bash tests/delivery-queue.sh"]
+run = ["bash tests/run.sh", "bash tests/delivery-retry.sh", "bash tests/delivery-queue.sh", "bash tests/review-requests.sh"]
 
 [tasks.build]
 description = "Build the installed single-file script from its source modules"
