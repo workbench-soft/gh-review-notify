@@ -3,7 +3,6 @@
 ## Code
 
 - [ ] Add a timeout to the gh calls. Stock macOS has no `timeout` command, and launchd doesn't start a second run while one runs. [app-audit]
-- [ ] Warn when a search stops at 100 PRs, or page it. The searches keep the newest 100 today. [app-audit]
 - [ ] Rename the workflow `shellcheck.yml` to `checks.yml`, as `stack` says. Release and the local-ci page key off the name. [app-audit]
 
 ## Other

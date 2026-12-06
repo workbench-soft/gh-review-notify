@@ -99,6 +99,8 @@ GH_REVIEW_NOTIFY_BOTS=1 ./install.sh        # bot comments too, default off
 The first run reads each pull request you take part in, and it takes a minute.
 Later runs open only the PRs whose `updatedAt` moved. A run then takes under 10
 seconds and a few API calls out of the 5000 GitHub gives you an hour.
+Each search reads up to 1,000 PRs, newest updated first. At that limit, the log
+warns that results may be incomplete.
 
 Run the install again to update. A failed download keeps the script you have.
 

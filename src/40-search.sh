@@ -10,17 +10,14 @@ list_involved_prs() {
 }
 
 search_open_prs() {
-  gh search prs "$@" --state open --updated ">=$since_date" --sort updated --limit 100 --json url,title,updatedAt,author
+  search_prs "$@" --state open --updated ">=$since_date"
 }
-
-# Searches keep 100 hits, newest first: best match, the default, could drop
-# a fresh request once your teams have more than 100 open.
 # GitHub search also lists a review asked of a team you belong to. Each hit is
 # checked for your own login, and the answer holds until the PR changes again.
 collect_review_requests() {
   local url title author updated scope previous cached_scope cached_format
-  gh search prs --review-requested @me --state open --sort updated --limit 100 --json url,title,author,updatedAt --jq \
-    '.[] | [.url, .title, .author.login, .updatedAt] | @tsv' > "$work_dir/request-hits.tsv" || return 1
+  search_prs --review-requested @me --state open |
+    jq -r '.[] | [.url, .title, .author.login, .updatedAt] | @tsv' > "$work_dir/request-hits.tsv" || return 1
 
   : > "$work_dir/asked-me.tsv"
   : > "$work_dir/request-scopes.tsv"
