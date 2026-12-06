@@ -30,7 +30,8 @@ flowchart LR
    before any cache file changes.
 3. **Review requests** `collect_review_requests` keeps the requests that name
    you, and drops the team ones. A failed lookup stays out of the cache, so
-   the next run asks again.
+   the next run asks again. A personal request uses the latest named timeline event;
+   an unchanged PR reuses its cached lookup.
 4. **Read events** `collect_pr_events` reads reviews and comments of each PR
    whose `updatedAt` moved, or every PR on a seed. A conversation comment
    counts when it was written in the last 3 days, whatever its last edit.
@@ -59,16 +60,19 @@ sequenceDiagram
 The script keeps its state in `~/.cache/gh-review-notify`, readable by your
 account only, since it lists the URLs of private PRs:
 
-| File                  | Holds                                                              |
-| --------------------- | ------------------------------------------------------------------ |
-| `seen.txt`            | the key of each seeded or helper-acknowledged event, the last 3000 |
-| `pr-updated.tsv`      | PR url and the `updatedAt` read last time                          |
-| `review-requests.tsv` | PR url, `updatedAt`, and `personal` or `team`                      |
-| `pending.tsv`         | full payloads waiting for acknowledged delivery                    |
-| `lock/`               | present while a run is going                                       |
+| File                  | Holds                                                                                                 |
+| --------------------- | ----------------------------------------------------------------------------------------------------- |
+| `seen.txt`            | the key of each seeded or helper-acknowledged event, the last 3000                                    |
+| `pr-updated.tsv`      | PR url and the `updatedAt` read last time                                                             |
+| `review-requests.tsv` | PR url, `updatedAt`, and `personal` or `team`, with a fourth `timeline-v2` field for personal lookups |
+| `pending.tsv`         | full payloads waiting for acknowledged delivery                                                       |
+| `lock/`               | present while a run is going                                                                          |
 
 An event key is the GitHub URL of the review or comment. A review request uses
-the PR URL plus `#review-requested`.
+the PR URL plus `#review-requested-` and the GitHub timeline event ID.
+A legacy `personal` cache entry retains its old timestamp until migration succeeds.
+An acknowledged legacy key covers an event at or before that timestamp; newer
+requests use the new key. If the old cache is missing, the event is not suppressed.
 
 ## Outside services
 
