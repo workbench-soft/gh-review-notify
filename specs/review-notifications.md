@@ -81,3 +81,11 @@ notification shows each one as it arrives.
   leaves existing cache files unchanged and makes no GitHub requests. A later
   poll can acquire the lock again.
 - **Docs** README, feature docs and changelog.
+
+### 2026-12-07 Stop when private cache setup fails
+
+- **Why** a failed directory creation looks like a successful poll. A failed
+  permission change allows polling to continue with an unprotected cache.
+- **Acceptance** both failures exit nonzero before taking the poll lock or
+  calling GitHub. Existing cache contents stay unchanged.
+- **Docs** README, feature docs and changelog.
