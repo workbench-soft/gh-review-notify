@@ -5,7 +5,7 @@ set -euo pipefail
 source "$(dirname "$0")/../src/10-main.sh"
 # shellcheck source=src/30-lifecycle.sh
 source "$(dirname "$0")/../src/30-lifecycle.sh"
-root=$(mktemp -d)
+root=$(command mktemp -d)
 trap 'rm -rf "$root"' EXIT
 log_file="$root/log"
 lookback_days=3
