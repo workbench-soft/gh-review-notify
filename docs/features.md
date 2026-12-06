@@ -35,7 +35,9 @@ Spec: [review-notifications](../specs/review-notifications.md).
 ## Quiet first run
 
 The first run records the last 3 days of events and shows none of them. A first
-run that fails records nothing, so the next run seeds again.
+run that fails records nothing, so the next run seeds again. The poll lock
+regression test checks competing polls, expired empty locks and preservation
+of acknowledged keys after completed seeds or ordinary polls.
 
 - **Where** the install prints "Seeded N past events".
 

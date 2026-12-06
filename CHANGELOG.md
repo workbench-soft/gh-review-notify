@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- **Tests** protect poll lock exclusion, expired lock recovery and seed cleanup against regressions.
+
 - **Tests** protect notification queue deduplication, original pending payloads and partial acknowledgement against regressions.
 
 - **Notification history** retain acknowledged event keys instead of dropping them after 3,000 later events, preventing duplicate notifications when a PR changes.
