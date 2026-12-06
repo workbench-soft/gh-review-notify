@@ -46,3 +46,10 @@ notification shows each one as it arrives.
 - **Changes** use the latest personal review-request timeline event's ID, actor and time while the reviewer is currently requested. Cache successful lookups, retry failed ones, and keep the notification link on the PR. Quietly migrate a previously acknowledged request when the cached PR timestamp covers that event; preserve pending delivery. With no legacy timestamp, notify rather than guess which event was acknowledged.
 - **Acceptance** a second request for the same PR notifies once, an unchanged request stays quiet, a team-only request stays quiet, a failed timeline lookup retries, and old acknowledged requests do not pop up during migration.
 - **Docs** README, feature and architecture docs, and changelog.
+
+### 2026-12-06 Cover larger PR searches
+
+- **Why** the 100-result cap can hide eligible PRs and personal review requests.
+- **Changes** use the GitHub CLI's paginated search up to GitHub's 1,000-result limit for every search role. Log a possible truncation at that limit; keep existing ordering, filters and event deduplication.
+- **Acceptance** a search with 101 matches includes the last match; a full 1,000-result search logs a warning; smaller searches stay quiet; failed searches still return failure.
+- **Docs** README, feature docs and changelog.
