@@ -62,7 +62,7 @@ account only, since it lists the URLs of private PRs:
 
 | File                  | Holds                                                                                                 |
 | --------------------- | ----------------------------------------------------------------------------------------------------- |
-| `seen.txt`            | the key of each seeded or helper-acknowledged event, the last 3000                                    |
+| `seen.txt`            | the key of each seeded or helper-acknowledged event, without a count limit                            |
 | `pr-updated.tsv`      | PR url and the `updatedAt` read last time                                                             |
 | `review-requests.tsv` | PR url, `updatedAt`, and `personal` or `team`, with a fourth `timeline-v2` field for personal lookups |
 | `pending.tsv`         | full payloads waiting for acknowledged delivery                                                       |
@@ -142,12 +142,13 @@ requests use the new key. If the old cache is missing, the event is not suppress
 
 ### State: flat files in `~/.cache/gh-review-notify`
 
-- **Picked** `seen.txt` holds the last 3000 event keys. The `.tsv` files
+- **Picked** `seen.txt` retains all seeded and acknowledged event keys. The `.tsv` files
   hold the `updatedAt` of each PR.
 - **Why** `grep` and `awk` read them from bash, and a run reopens only the
   PRs whose `updatedAt` moved. A later run then takes under 10 seconds.
-- **Trade-off** the files carry no format number. A new format takes a new
-  file name, and the script then reseeds.
+- **Trade-off** the private event history grows with activity. Dropping keys by
+  count can replay old events from a changed PR. The files carry no format
+  number; a new format takes a new file name, and the script then reseeds.
 - **Rejected**
   - **SQLite** bash would need the `sqlite3` CLI and SQL for a list of URLs.
   - **No cache** each run would read every PR, which takes a minute.

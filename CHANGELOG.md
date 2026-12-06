@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- **Notification history** retain acknowledged event keys instead of dropping them after 3,000 later events, preventing duplicate notifications when a PR changes.
+
 - **Search coverage** check up to 1,000 PRs per search instead of 100, with a log warning if GitHub's result limit is reached.
 
 - **Review requests** a repeat request on the same PR now gets its own notification; unrelated updates do not repeat an acknowledged request.
