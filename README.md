@@ -140,7 +140,9 @@ acknowledgement retains the other events. The poll lock test checks fresh-lock
 exclusion, expired-lock recovery, seed cleanup and failed temporary workspace
 allocation. The cache setup test checks that a directory or permission failure
 stops before GitHub calls or cache writes. The event decoding test checks that
-malformed responses retry without losing valid events. mise pins `jq` and the linters.
+malformed responses retry without losing valid events. The delivery grouping test
+checks that failed temporary writes stop delivery and leave queued events for retry.
+mise pins `jq` and the linters.
 
 ```sh
 mise run lint                # shellcheck, shfmt, markdownlint and oxfmt

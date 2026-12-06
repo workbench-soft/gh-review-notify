@@ -30,3 +30,11 @@ Fixture tests never contact GitHub or send a real desktop notification.
   acknowledged keys stay excluded, the pending payload wins over a fresh copy,
   and acknowledging one event leaves the other events available for retry.
 - **Docs** README, feature docs and changelog.
+
+### 2026-12-07 Fail safely when delivery grouping cannot be written
+
+- **Why** a failed temporary grouping write can report success or start partial
+  delivery even though the grouping step failed.
+- **Acceptance** failed writes to the individual, comment or group files return
+  failure before any notification helper runs; the pending payload stays available.
+- **Docs** README, feature docs and changelog.
