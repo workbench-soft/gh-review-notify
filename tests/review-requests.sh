@@ -65,4 +65,14 @@ poll
 check test "$result" = 0
 check test "$(grep -c 'Review requested' "$NOTIFICATIONS")" = 1
 check grep -qxF "$url#review-requested-303" "$seen"
+
+# Upgrade a legacy pending request without sending a duplicate payload.
+printf '%s\n' "$url#review-requested-302" > "$seen"
+printf '%s\trequest\t2025-10-29T11:00:00Z\tgail\tweb#3\tgail\tNew header\n' "$url#review-requested" > "$pending"
+printf '%s\t2025-10-29T11:00:00Z\tpersonal\n' "$url" > "$XDG_CACHE_HOME/gh-review-notify/review-requests.tsv"
+poll
+check test "$result" = 0
+check test "$(grep -c 'Review requested' "$NOTIFICATIONS")" = 1
+check test ! -s "$pending"
+check grep -qxF "$url#review-requested-303" "$seen"
 echo 'Pass: repeated requests, unchanged polls, retry and legacy cache migration'

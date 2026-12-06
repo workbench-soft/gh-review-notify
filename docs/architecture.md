@@ -64,7 +64,7 @@ account only, since it lists the URLs of private PRs:
 | --------------------- | ------------------------------------------------------------------ |
 | `seen.txt`            | the key of each seeded or helper-acknowledged event, the last 3000 |
 | `pr-updated.tsv`      | PR url and the `updatedAt` read last time                          |
-| `review-requests.tsv` | PR url, `updatedAt`, and `personal-v2` or `team`                      |
+| `review-requests.tsv` | PR url, `updatedAt`, and `personal` or `team`, with a fourth `timeline-v2` field for personal lookups                      |
 | `pending.tsv`         | full payloads waiting for acknowledged delivery                    |
 | `lock/`               | present while a run is going                                       |
 
