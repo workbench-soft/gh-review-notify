@@ -63,12 +63,12 @@ main() {
   trap clean_up EXIT
   if [ ! -f "$seen_file" ]; then
     seeding=1
-    : > "$seen_file"
+    : > "$seen_file" || fail "Could not initialize notification history."
   fi
 
   events_file="$work_dir/events.tsv"
-  : > "$events_file"
-  touch "$updated_cache" "$requests_cache" "$pending_file"
+  : > "$events_file" || fail "Could not initialize the poll event file."
+  touch "$updated_cache" "$requests_cache" "$pending_file" || fail "Could not initialize the poll cache files."
 
   my_login=$(gh api user --jq .login) || fail "Could not read your GitHub login. Check the network, or run gh auth login."
   since_time=$(date -u -v-"${lookback_days}"d +%Y-%m-%dT%H:%M:%SZ)

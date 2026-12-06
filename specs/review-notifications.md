@@ -99,3 +99,12 @@ notification shows each one as it arrives.
   advancing that PR's timestamp. A seed fails and retries; a regular poll
   retains successfully decoded events and retries the PR on the next run.
 - **Docs** README, feature docs, architecture and changelog.
+
+### 2026-12-07 Stop before GitHub when poll files cannot be initialized
+
+- **Why** failed local file initialization can leave a poll running with missing
+  history or queue files, even though the failure is unrelated to GitHub.
+- **Acceptance** history, event file or cache initialization failure exits
+  nonzero before GitHub calls, releases the lock and removes the temporary
+  workspace. Failed seeds remove incomplete history; existing history stays.
+- **Docs** README, feature docs and changelog.
