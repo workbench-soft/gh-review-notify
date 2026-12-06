@@ -1,0 +1,58 @@
+#!/bin/bash
+# A successful transport with malformed JSON must not acknowledge the PR timestamp.
+set -euo pipefail
+# shellcheck source=src/50-events.sh
+source "$(dirname "$0")/../src/50-events.sh"
+# shellcheck source=src/80-formatting.sh
+source "$(dirname "$0")/../src/80-formatting.sh"
+work_dir=$(mktemp -d)
+trap 'rm -rf "$work_dir"' EXIT
+updated_cache="$work_dir/cache.tsv"
+events_file="$work_dir/events.tsv"
+my_login=me
+show_bots=0
+since_time=2026-12-01T00:00:00Z
+url=https://github.com/example/repo/pull/1
+updated=2026-12-06T00:00:00Z
+printf '%s\t%s\t%s\t%s\n' "$url" title "$updated" me > "$work_dir/involved.tsv"
+touch "$updated_cache" "$work_dir/asked-me.tsv"
+
+# The fake transport exits zero even when the JSON is invalid.
+gh() {
+  local kind
+  case "$3" in
+    */reviews\?*) kind=reviews ;;
+    */issues/*/comments\?*) kind=conversation ;;
+    */pulls/*/comments\?*) kind=diff ;;
+    *) return 1 ;;
+  esac
+  if [ "$kind" = "$bad" ]; then
+    printf '%s\n' '{broken'
+  else
+    jq -cn --arg key "$url#$kind" --arg when "$updated" \
+      '[{html_url:$key,submitted_at:$when,created_at:$when,state:"APPROVED",user:{login:"other",type:"User"},body:"text",path:"file"}]'
+  fi
+}
+
+for bad in reviews conversation diff; do
+  seeding=0
+  : > "$events_file"
+  collect_pr_events || exit 1
+  test ! -s "$work_dir/next-updated.tsv"
+  test "$(wc -l < "$events_file" | tr -d ' ')" = 2
+  seeding=1
+  : > "$events_file"
+  if collect_pr_events; then
+    echo "Seed accepted malformed $bad JSON" >&2
+    exit 1
+  fi
+  test ! -s "$work_dir/next-updated.tsv"
+done
+bad=none
+seeding=0
+: > "$events_file"
+collect_pr_events || exit 1
+printf '%s\t%s\n' "$url" "$updated" > "$work_dir/expected.tsv"
+cmp "$work_dir/expected.tsv" "$work_dir/next-updated.tsv"
+test "$(wc -l < "$events_file" | tr -d ' ')" = 3
+echo 'Pass: failed decoding retries each event source without discarding valid rows'

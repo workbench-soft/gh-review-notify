@@ -26,6 +26,7 @@ run = [
   "bash tests/delivery-queue.sh",
   "bash tests/queue-dedup.sh",
   "bash tests/poll-lock.sh",
+  "bash tests/event-parse-retry.sh",
   "bash tests/cache-setup.sh",
   "bash tests/review-requests.sh",
   "bash tests/search-limits.sh",

@@ -89,3 +89,13 @@ notification shows each one as it arrives.
 - **Acceptance** both failures exit nonzero before taking the poll lock or
   calling GitHub. Existing cache contents stay unchanged.
 - **Docs** README, feature docs and changelog.
+
+### 2026-12-07 Retry incomplete event decoding
+
+- **Why** a malformed GitHub response can leave event decoding incomplete even
+  when the API command exits successfully. Advancing the PR timestamp then
+  hides its events until another update.
+- **Acceptance** any failed review, conversation or diff decoding prevents
+  advancing that PR's timestamp. A seed fails and retries; a regular poll
+  retains successfully decoded events and retries the PR on the next run.
+- **Docs** README, feature docs, architecture and changelog.
