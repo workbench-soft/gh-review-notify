@@ -2,11 +2,11 @@
 deliver_notifications() {
   local count url rows last who failed=0
   # An approval or a change request stays separate from a batch of comments.
-  awk -F'\t' '$2 != "comment"' "$work_dir/fresh.tsv" > "$work_dir/alone.tsv"
-  awk -F'\t' '$2 == "comment"' "$work_dir/fresh.tsv" > "$work_dir/comments.tsv"
-  notify_each "$work_dir/alone.tsv" || failed=1
+  awk -F'\t' '$2 != "comment"' "$work_dir/fresh.tsv" > "$work_dir/alone.tsv" || return 1
+  awk -F'\t' '$2 == "comment"' "$work_dir/fresh.tsv" > "$work_dir/comments.tsv" || return 1
   awk -F'\t' '{ split($1, a, "#"); print a[1] }' "$work_dir/comments.tsv" |
-    sort | uniq -c > "$work_dir/groups.tsv"
+    sort | uniq -c > "$work_dir/groups.tsv" || return 1
+  notify_each "$work_dir/alone.tsv" || failed=1
   while read -r count url; do
     rows="$work_dir/pr-comments.tsv"
     awk -F'\t' -v u="$url#" 'index($1, u) == 1' "$work_dir/comments.tsv" > "$rows"
