@@ -138,7 +138,8 @@ It works with github.com only. Enterprise hosts are out.
 that re-fetched events do not duplicate pending notifications and that partial
 acknowledgement retains the other events. The poll lock test checks fresh-lock
 exclusion, expired-lock recovery, seed cleanup and failed temporary workspace
-allocation. The cache setup test checks that a directory or permission failure
+allocation. The poll initialization test checks that local file failures stop
+before GitHub calls and preserve existing history. The cache setup test checks that a directory or permission failure
 stops before GitHub calls or cache writes. The event decoding test checks that
 malformed responses retry without losing valid events. The delivery grouping test
 checks that failed temporary writes stop affected delivery and leave queued events

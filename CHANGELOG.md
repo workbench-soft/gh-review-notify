@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- **Poll recovery** stop before GitHub requests when local history, event or cache files cannot be initialized; release the lock and preserve existing history.
+
 - **Delivery recovery** skip a PR's comments when row extraction fails; retain its queued events and report failure.
 
 - **Delivery recovery** stop with a failure status before calling notification helpers when local grouping files cannot be written; retain queued events for retry.
