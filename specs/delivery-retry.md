@@ -19,3 +19,14 @@ Audit finding C02: a failed notification helper must not mark an event seen.
 `src/*.sh` holds the authored modules. `scripts/build.sh` produces the existing
 single-file `gh-review-notify` installer target; lint checks exact generation parity.
 Fixture tests never contact GitHub or send a real desktop notification.
+
+## Changes
+
+### 2026-12-06 Protect queue deduplication
+
+- **Why** a queued event may be returned by GitHub again before delivery. Its
+  original payload must survive and only one delivery may be attempted.
+- **Acceptance** repeated pending and newly fetched keys collapse to one row,
+  acknowledged keys stay excluded, the pending payload wins over a fresh copy,
+  and acknowledging one event leaves the other events available for retry.
+- **Docs** README, feature docs and changelog.

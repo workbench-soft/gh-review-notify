@@ -134,7 +134,9 @@ It works with github.com only. Enterprise hosts are out.
 
 `tests/run.sh` runs the script against canned GitHub answers in
 `tests/fixtures`, feeds `install.sh` and the script bad settings, and runs the release scripts on a scratch repo. Stubs stand in for `gh`, the macOS `date` and
-`terminal-notifier`, so it runs on Windows too. mise pins `jq` and the linters.
+`terminal-notifier`, so it runs on Windows too. The queue regression test checks
+that re-fetched events do not duplicate pending notifications and that partial
+acknowledgement retains the other events. mise pins `jq` and the linters.
 
 ```sh
 mise run lint                # shellcheck, shfmt, markdownlint and oxfmt

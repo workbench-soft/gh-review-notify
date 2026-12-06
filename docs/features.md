@@ -69,6 +69,8 @@ Spec: [releases](../specs/releases.md).
 
 ## Delivery recovery
 
-Failed notifications stay in a private queue and retry on the next successful check, even if the PR has not changed. A successful helper call acknowledges its events; macOS notification permissions still control whether a banner appears.
+Failed notifications stay in a private queue and retry on the next successful check, even if the PR has not changed. A successful helper call acknowledges its events; macOS notification permissions still control whether a banner appears. The queue
+regression test covers duplicate event keys, persisted payload precedence and
+partial acknowledgement.
 
 Spec: [delivery-retry](../specs/delivery-retry.md).
