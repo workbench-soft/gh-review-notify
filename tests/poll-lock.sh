@@ -64,12 +64,11 @@ if (
     touch "$root/api-called"
     return 1
   }
-  jq() { return 0; }
   fail() {
     echo "$1" >&2
     exit 1
   }
-  main
+  main ""
 ) > "$root/error" 2>&1; then
   echo 'Poll succeeded despite failed workspace allocation' >&2
   exit 1
