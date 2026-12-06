@@ -35,3 +35,12 @@ notification shows each one as it arrives.
 ## Docs
 
 - `README.md`
+
+## Changes
+
+### 2026-12-06 Notify on repeat review requests
+
+- **Why** a PR-wide key hides a later request after a reviewer has already been asked once.
+- **Changes** use the latest personal review-request timeline event's ID, actor and time while the reviewer is currently requested. Cache successful lookups, retry failed ones, and keep the notification link on the PR. Quietly migrate a previously acknowledged request when the cached PR timestamp covers that event; preserve pending delivery.
+- **Acceptance** a second request for the same PR notifies once, an unchanged request stays quiet, a team-only request stays quiet, a failed timeline lookup retries, and old acknowledged requests do not pop up during migration.
+- **Docs** README, feature and architecture docs, and changelog.
