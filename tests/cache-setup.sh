@@ -11,12 +11,12 @@ root=$(mktemp -d)
 trap 'rm -rf "$root"' EXIT
 mkdir "$root/bin"
 export api_called="$root/api-called"
-cat > "$root/bin/gh" <<'STUB'
+cat > "$root/bin/gh" << 'STUB'
 #!/bin/bash
 touch "$api_called"
 exit 1
 STUB
-cat > "$root/bin/chmod" <<'STUB'
+cat > "$root/bin/chmod" << 'STUB'
 #!/bin/bash
 exit 1
 STUB
