@@ -120,3 +120,12 @@ notification shows each one as it arrives.
   a search at GitHub's result ceiling is partial too. Older caches with no
   record display an explicit unknown state until the next completed poll.
 - **Docs** README, feature docs, user flows and changelog.
+
+### 2026-12-07 Reject incomplete local PR event staging
+
+- **Why** a failed watched-PR sort or timestamp-cache write can look like a
+  successful poll and discard cache coverage or leave an incomplete seed.
+- **Acceptance** failed staging or timestamp writes return failure before the
+  poll commits its caches or delivers notifications. Successful staging retains
+  the existing event decoding and retry behavior.
+- **Docs** README, feature docs and changelog.
