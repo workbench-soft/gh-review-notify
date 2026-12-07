@@ -86,6 +86,7 @@ Failed notifications stay in a private queue and retry on the next successful ch
 regression test covers duplicate event keys, persisted payload precedence and
 partial acknowledgement. If preparing the individual or grouped notification
 files fails, delivery returns a failure status and queued events remain for retry.
-If extracting one PR's comments fails, that group is skipped without acknowledgement.
+If extracting one PR's comments or preparing its folded summary fails, that group
+is skipped without acknowledgement.
 
 Spec: [delivery-retry](../specs/delivery-retry.md).

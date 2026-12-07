@@ -150,7 +150,8 @@ that a directory or permission failure stops before GitHub calls or cache writes
 The event decoding test checks that malformed responses retry without losing valid events.
 It also checks that incomplete local PR staging stops the poll. The delivery grouping test
 checks that failed temporary writes stop affected delivery and leave queued events
-for retry, including extraction of individual and folded PR comments.
+for retry, including extraction of individual and folded PR comments and
+failed folded-comment summary sorts.
 mise pins `jq` and the linters.
 
 ```sh

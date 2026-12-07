@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- **Delivery recovery** retry a folded comment group if sorting its latest comment or author summary fails, without acknowledging its events.
+
 - **Poll recovery** stop on failed local PR list or timestamp staging instead of treating incomplete results as a successful poll.
 
 - **Status** show the last completed poll and its complete, partial or delivery-pending outcome rather than the cache timestamp; early failures no longer look like completed checks.
