@@ -151,7 +151,9 @@ The event decoding test checks that malformed responses retry without losing val
 It also checks that incomplete local PR staging stops the poll. The delivery grouping test
 checks that failed temporary writes stop affected delivery and leave queued events
 for retry, including extraction of individual and folded PR comments and
-failed folded-comment summary sorts.
+failed folded-comment summary sorts. The acknowledgement regression test checks
+that failed history writes stop further delivery while independent helper failures
+still allow other groups to proceed.
 mise pins `jq` and the linters.
 
 ```sh
