@@ -46,7 +46,8 @@ initialization fails, the poll releases the lock and stops before GitHub calls.
 An event decoding failure also prevents a PR timestamp from advancing. A regular
 poll retains valid events and retries the PR; a seed fails and retries.
 A failed local watched-PR list or timestamp staging write stops the poll before
-it saves the caches or delivers notifications.
+it saves the caches or delivers notifications. The same rule covers local
+review-request staging, including legacy scope preservation.
 
 - **Where** the install prints "Seeded N past events".
 

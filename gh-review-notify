@@ -246,7 +246,7 @@ search_prs() {
 # Writes url, title, updatedAt and author for each open PR you are part of.
 list_involved_prs() {
   local role
-  : > "$work_dir/found.json"
+  : > "$work_dir/found.json" || return 1
   for role in --author --involves --reviewed-by; do
     search_open_prs "$role" @me >> "$work_dir/found.json" || return 1
   done
@@ -264,8 +264,8 @@ collect_review_requests() {
   search_prs --review-requested @me --state open |
     jq -r '.[] | [.url, .title, .author.login, .updatedAt] | @tsv' > "$work_dir/request-hits.tsv" || return 1
 
-  : > "$work_dir/asked-me.tsv"
-  : > "$work_dir/request-scopes.tsv"
+  : > "$work_dir/asked-me.tsv" || return 1
+  : > "$work_dir/request-scopes.tsv" || return 1
   while IFS=$'\t' read -r url title author updated; do
     previous=$(cached_value "$requests_cache" "$url" 2)
     cached_scope=$(cached_value "$requests_cache" "$url" 3)
@@ -275,35 +275,37 @@ collect_review_requests() {
     [ -n "$scope" ] || scope=$(request_scope "$url") || {
       [ "$seeding" = 0 ] || return 1
       poll_partial=1
-      keep_legacy_request_scope "$url" "$previous" "$cached_scope" "$cached_format"
+      keep_legacy_request_scope "$url" "$previous" "$cached_scope" "$cached_format" || return 1
       continue
     }
     if [ "$scope" = personal ]; then
-      printf '%s\t%s\t%s\t%s\n' "$url" "$title" "$updated" "$author" >> "$work_dir/asked-me.tsv"
+      printf '%s\t%s\t%s\t%s\n' "$url" "$title" "$updated" "$author" >> "$work_dir/asked-me.tsv" || return 1
       if [ "$cached_format" != timeline-v2 ] || [ "$previous" != "$updated" ] || [ "$seeding" = 1 ]; then
         collect_request_event "$url" "$title" "$author" "$previous" "$cached_scope" "$cached_format" || {
+          [ "$?" != 2 ] || return 1
           [ "$seeding" = 0 ] || return 1
           poll_partial=1
-          keep_legacy_request_scope "$url" "$previous" "$cached_scope" "$cached_format"
+          keep_legacy_request_scope "$url" "$previous" "$cached_scope" "$cached_format" || return 1
           continue
         }
       fi
-      printf '%s\t%s\tpersonal\ttimeline-v2\n' "$url" "$updated" >> "$work_dir/request-scopes.tsv"
+      printf '%s\t%s\tpersonal\ttimeline-v2\n' "$url" "$updated" >> "$work_dir/request-scopes.tsv" || return 1
     else
-      printf '%s\t%s\t%s\n' "$url" "$updated" "$scope" >> "$work_dir/request-scopes.tsv"
+      printf '%s\t%s\t%s\n' "$url" "$updated" "$scope" >> "$work_dir/request-scopes.tsv" || return 1
     fi
-  done < "$work_dir/request-hits.tsv"
+  done < "$work_dir/request-hits.tsv" || return 1
   return 0
 }
 
 # Keep the migration timestamp through a failed lookup; legacy rows have no format marker.
 keep_legacy_request_scope() {
   if [ "$3" = personal ] && [ "$4" != timeline-v2 ]; then
-    printf '%s\t%s\t%s\n' "$1" "$2" "$3" >> "$work_dir/request-scopes.tsv"
+    printf '%s\t%s\t%s\n' "$1" "$2" "$3" >> "$work_dir/request-scopes.tsv" || return 1
   fi
 }
 
 # Fetch the latest named request, not the PR's unrelated updatedAt timestamp.
+# Return 2 for local persistence errors; 1 for a failed lookup or decode.
 collect_request_event() { # url, escaped title, PR author, previous timestamp, previous scope and format
   local event id when actor key legacy
   parse_pr_url "$1"
@@ -319,16 +321,16 @@ collect_request_event() { # url, escaped title, PR author, previous timestamp, p
   legacy="$1#review-requested"
   if [ "$5" = personal ] && [ "$6" != timeline-v2 ] && [[ "$when" < "$4" || "$when" = "$4" ]]; then
     if grep -qxF "$legacy" "$seen_file"; then
-      printf '%s\n' "$key" >> "$seen_file" || return 1
+      printf '%s\n' "$key" >> "$seen_file" || return 2
     else
       # Preserve an undelivered legacy payload, but give it the new identity.
       awk -F'\t' -v OFS='\t' -v old="$legacy" -v new="$key" \
         '$1 == old { $1 = new } { print }' "$pending_file" > "$pending_file.migrate" &&
-        mv "$pending_file.migrate" "$pending_file" || return 1
+        mv "$pending_file.migrate" "$pending_file" || return 2
     fi
   fi
   printf '%s\trequest\t%s\t%s\t%s\t%s\t%s\n' \
-    "$key" "$when" "${actor:-$3}" "$pr_ref" "$3" "$2" >> "$events_file"
+    "$key" "$when" "${actor:-$3}" "$pr_ref" "$3" "$2" >> "$events_file" || return 2
 }
 
 request_scope() { # PR url; prints personal or team

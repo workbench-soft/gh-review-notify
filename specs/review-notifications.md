@@ -162,3 +162,13 @@ notification shows each one as it arrives.
 - **Why** a failed history or queue read can look like zero events, or print two counts if `wc` emits partial output before failing.
 - **Acceptance** a missing cache file shows zero, a readable file shows its actual line count, and an existing unreadable or non-regular file shows an unavailable count without misleading partial output. Other status fields remain visible.
 - **Docs** README, feature docs, user flows and changelog.
+
+### 2026-12-07 Reject incomplete review-request staging
+
+- **Why** a failed local request-list or scope-cache write can advance the
+  poll with missing requests or migration timestamps.
+- **Acceptance** failed local staging writes stop the poll before saving
+  caches or delivering notifications, including when preserving a legacy
+  request after a failed lookup. Successful polls retain existing retry and
+  deduplication behavior.
+- **Docs** README, feature docs and changelog.

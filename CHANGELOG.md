@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- **Poll recovery** stop on failed local review-request staging writes before saving caches or delivering notifications.
+
 - **Status** show unavailable history and queue counts when a cache file cannot be read, rather than reporting zero.
 
 - **Status** distinguish a failed launchd query from an unloaded agent while keeping the remaining diagnostics visible.
