@@ -36,7 +36,8 @@ Spec: [review-notifications](../specs/review-notifications.md).
 
 The first run records the last 3 days of events and shows none of them. A first
 run that fails records nothing, so the next run seeds again. The poll lock
-regression test checks competing polls, expired empty locks and preservation
+regression tests check competing polls even after 15 minutes, immediate
+recovery after a new owner exits, expired legacy empty locks and preservation
 of acknowledged keys after completed seeds or ordinary polls. A failed temporary
 workspace allocation releases the lock without changing caches or calling GitHub.
 If the private cache directory cannot be created or protected, the poll stops

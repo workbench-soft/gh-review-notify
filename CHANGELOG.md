@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- **Poll exclusion** hold an OS lock for the full poll lifetime, preventing a long-running poll from being overtaken and repeating notifications.
+
 - **Delivery recovery** stop further notification delivery if saving an acknowledgement fails, limiting repeat notifications on retry.
 
 - **Delivery recovery** retry a folded comment group if sorting its latest comment or author summary fails, without acknowledging its events.
