@@ -5,8 +5,8 @@ set -euo pipefail
 source "$(dirname "$0")/../src/40-search.sh"
 work_dir=$(mktemp -d)
 trap 'rm -rf "$work_dir"' EXIT
-url=https://github.com/example/repo/pull/1
-updated=2026-12-07T00:00:00Z
+fixture_url=https://github.com/example/repo/pull/1
+fixture_updated=2026-12-07T00:00:00Z
 my_login=me
 requests_cache="$work_dir/cache.tsv"
 seen_file="$work_dir/seen.txt"
@@ -17,9 +17,9 @@ search_prs() { echo '[]'; }
 gh() { echo '[]'; }
 jq() {
   if [ "$1" = -r ]; then
-    builtin printf '%s\t%s\t%s\t%s\n' "$url" title other "$updated"
+    builtin printf '%s\t%s\t%s\t%s\n' "$fixture_url" title other "$fixture_updated"
   else
-    builtin printf '%s\t%s\t%s\n' 42 "$updated" other
+    builtin printf '%s\t%s\t%s\n' 42 "$fixture_updated" other
   fi
 }
 cached_value() {
@@ -35,8 +35,8 @@ parse_pr_url() {
   pr_ref=repo#1
 }
 request_scope() {
-  [ "$scope" != failed ] || return 1
-  echo "$scope"
+  [ "$fixture_scope" != failed ] || return 1
+  echo "$fixture_scope"
 }
 printf() {
   [ "$1" != "$bad_format" ] || return 1
@@ -44,12 +44,12 @@ printf() {
 }
 expect_failure() {
   if collect_review_requests; then
-    echo "Accepted failed staging: $scope $bad_format" >&2
+    echo "Accepted failed staging: $fixture_scope $bad_format" >&2
     exit 1
   fi
 }
 bad_format=none
-scope=personal
+fixture_scope=personal
 for seeding in 0 1; do
   for file in asked-me.tsv request-scopes.tsv; do
     rm -f "$work_dir/$file"
@@ -60,23 +60,23 @@ for seeding in 0 1; do
   for bad_format in '%s\t%s\t%s\t%s\n' '%s\t%s\tpersonal\ttimeline-v2\n' '%s\trequest\t%s\t%s\t%s\t%s\t%s\n'; do
     expect_failure
   done
-  scope=team
+  fixture_scope=team
   bad_format='%s\t%s\t%s\n'
   expect_failure
-  scope=personal
+  fixture_scope=personal
   bad_format=none
 done
 # A failed lookup retains the legacy scope only if the staging write succeeds.
 seeding=0
-scope=failed
+fixture_scope=failed
 bad_format='%s\t%s\t%s\n'
 expect_failure
 bad_format=none
 collect_review_requests
 test -s "$work_dir/request-scopes.tsv"
-scope=personal
+fixture_scope=personal
 : > "$events_file"
 collect_review_requests
-grep -qF "$url#review-requested-42" "$events_file"
+grep -qF "$fixture_url#review-requested-42" "$events_file"
 grep -qF timeline-v2 "$work_dir/request-scopes.tsv"
 echo 'Pass: review request staging failures stop the poll'
