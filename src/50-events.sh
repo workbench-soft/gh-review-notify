@@ -22,8 +22,12 @@ collect_pr_events() {
 
     # After a failed call or decode the PR stays out of the cache, so the next run reads it again.
     # The first run stops instead, since the next run would show the events it missed.
-    [ "$fetched" = 1 ] || [ "$seeding" = 0 ] || return 1
-    [ "$fetched" = 1 ] && printf '%s\t%s\n' "$url" "$updated" >> "$work_dir/next-updated.tsv"
+    if [ "$fetched" = 1 ]; then
+      printf '%s\t%s\n' "$url" "$updated" >> "$work_dir/next-updated.tsv"
+    else
+      [ "$seeding" = 0 ] || return 1
+      poll_partial=1
+    fi
   done < "$work_dir/watched.tsv"
   return 0
 }

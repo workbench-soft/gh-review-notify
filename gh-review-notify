@@ -76,6 +76,7 @@ main() {
 
   # A failed search would read as "no PRs" and wipe the caches. On the first run
   # any failed call would leave events unseen, and the next run would show them.
+  poll_partial=0
   if ! list_involved_prs || ! collect_review_requests || ! collect_pr_events; then
     fail "A GitHub call failed. The next run tries again."
   fi
@@ -92,6 +93,8 @@ main() {
   # Keep acknowledged keys: GitHub may return an old event again on a changed PR.
   [ "$seeding" = 1 ] && echo "Seeded $(wc -l < "$seen_file" | tr -d ' ') past events. Only new ones will pop up."
   finished=1
+  if [ -f "$work_dir/search-limited" ]; then poll_partial=1; fi
+  record_poll_status || fail "Could not save the completed poll status."
   exit "$delivery_status"
 }
 
@@ -128,10 +131,24 @@ print_status() {
     print ($1 == "-" ? "loaded, waiting for the next run" : "running now") ", last exit code " $2 }')
   echo "agent:    ${agent:-not loaded, run install.sh}"
   echo "account:  $(gh api user --jq .login 2> /dev/null || echo 'none, gh is offline or logged out')"
-  echo "last run: $(stat -f %Sm "$updated_cache" 2> /dev/null || echo never)"
+  echo "last completed poll: $(cat "$cache_dir/last-poll.txt" 2> /dev/null || echo 'not recorded yet')"
   echo "seen:     $( (wc -l 2> /dev/null < "$seen_file" || echo 0) | tr -d ' ') events, looking $lookback_days days back, bots=$show_bots"
   echo "pending:  $( (wc -l 2> /dev/null < "$pending_file" || echo 0) | tr -d ' ') events waiting for notification delivery"
   echo "log:      $log_file"
+}
+
+# Record only a poll that reached the end of cache and delivery processing.
+record_poll_status() {
+  local outcome when
+  case "$poll_partial:$delivery_status" in
+    0:0) outcome=complete ;;
+    1:0) outcome=partial ;;
+    0:1) outcome="delivery pending" ;;
+    1:1) outcome="partial; delivery pending" ;;
+  esac
+  when=$(date '+%F %T') || return 1
+  printf '%s (%s)\n' "$when" "$outcome" > "$work_dir/poll-status" &&
+    mv "$work_dir/poll-status" "$cache_dir/last-poll.txt"
 }
 
 # launchd appends each run's output to the log, and a Mac offline for weeks adds
@@ -168,6 +185,7 @@ search_prs() {
   count=$(jq -er 'if type == "array" then length else error("expected array") end' <<< "$rows") || return 1
   if [ "$count" -ge 1000 ]; then
     echo "$(date '+%F %T') GitHub search reached 1000 PRs; results may be incomplete." >&2
+    : > "$work_dir/search-limited" || return 1
   fi
   printf '%s\n' "$rows"
 }
@@ -203,6 +221,7 @@ collect_review_requests() {
     [ "$previous" = "$updated" ] && scope=$cached_scope
     [ -n "$scope" ] || scope=$(request_scope "$url") || {
       [ "$seeding" = 0 ] || return 1
+      poll_partial=1
       keep_legacy_request_scope "$url" "$previous" "$cached_scope" "$cached_format"
       continue
     }
@@ -211,6 +230,7 @@ collect_review_requests() {
       if [ "$cached_format" != timeline-v2 ] || [ "$previous" != "$updated" ] || [ "$seeding" = 1 ]; then
         collect_request_event "$url" "$title" "$author" "$previous" "$cached_scope" "$cached_format" || {
           [ "$seeding" = 0 ] || return 1
+          poll_partial=1
           keep_legacy_request_scope "$url" "$previous" "$cached_scope" "$cached_format"
           continue
         }
@@ -288,8 +308,12 @@ collect_pr_events() {
 
     # After a failed call or decode the PR stays out of the cache, so the next run reads it again.
     # The first run stops instead, since the next run would show the events it missed.
-    [ "$fetched" = 1 ] || [ "$seeding" = 0 ] || return 1
-    [ "$fetched" = 1 ] && printf '%s\t%s\n' "$url" "$updated" >> "$work_dir/next-updated.tsv"
+    if [ "$fetched" = 1 ]; then
+      printf '%s\t%s\n' "$url" "$updated" >> "$work_dir/next-updated.tsv"
+    else
+      [ "$seeding" = 0 ] || return 1
+      poll_partial=1
+    fi
   done < "$work_dir/watched.tsv"
   return 0
 }
