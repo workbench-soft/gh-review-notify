@@ -108,3 +108,15 @@ notification shows each one as it arrives.
   nonzero before GitHub calls, releases the lock and removes the temporary
   workspace. Failed seeds remove incomplete history; existing history stays.
 - **Docs** README, feature docs and changelog.
+
+### 2026-12-07 Distinguish completed and partial polls in status
+
+- **Why** touching the PR cache before GitHub requests makes its timestamp look
+  like a completed poll even when the request fails; individual PR failures
+  can also leave a partial result without a status indicator.
+- **Acceptance** status identifies the most recent completed poll as complete,
+  partial, or awaiting notification delivery. Failed early polls do not advance
+  that record. A partial poll delivers valid events and retries failed PRs;
+  a search at GitHub's result ceiling is partial too. Older caches with no
+  record display an explicit unknown state until the next completed poll.
+- **Docs** README, feature docs, user flows and changelog.
