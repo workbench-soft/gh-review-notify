@@ -406,8 +406,11 @@ deliver_notifications() {
       notify_each "$rows" || failed=1
       continue
     fi
-    last=$(sort -t$'\t' -k3,3 "$rows" | tail -1)
-    who=$(cut -f4 "$rows" | sort -u | paste -sd "," - | sed 's/,/, /g')
+    if ! last=$(sort -t$'\t' -k3,3 "$rows" | tail -1) ||
+      ! who=$(cut -f4 "$rows" | sort -u | paste -sd "," - | sed 's/,/, /g'); then
+      failed=1
+      continue
+    fi
     if show_notification "💬 $count new comments · $(cut -f5 <<< "$last")" \
       "$(subtitle_for "$who" "$(cut -f6 <<< "$last")" "$(cut -f3 <<< "$last")")" \
       "$(from_tsv "$(cut -f7 <<< "$last")")" "$url"; then

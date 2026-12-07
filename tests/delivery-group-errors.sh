@@ -52,3 +52,27 @@ for count in 1 5; do
   rm "$work_dir/notified" "$work_dir/pr-comments.tsv" || exit 1
 done
 echo 'Pass: failed delivery grouping retains pending events'
+
+# Fail the latest-comment sort or the unique-author sort independently.
+sort() {
+  case "${1:-}" in
+    "$fail_sort"*) return 1 ;;
+  esac
+  command sort "$@"
+}
+for fail_sort in -t -u; do
+  : > "$seen_file"
+  if deliver_notifications > "$work_dir/output" 2>&1; then
+    echo "Delivery succeeded despite failed summary sort $fail_sort" >&2
+    exit 1
+  fi
+  test ! -e "$work_dir/notified" || exit 1
+  test ! -s "$seen_file" || exit 1
+  cmp "$work_dir/before" "$work_dir/fresh.tsv" || exit 1
+done
+fail_sort=never
+deliver_notifications || exit 1
+test -e "$work_dir/notified" || exit 1
+cut -f1 "$work_dir/fresh.tsv" > "$work_dir/expected-keys" || exit 1
+cmp "$work_dir/expected-keys" "$seen_file" || exit 1
+echo 'Pass: failed folded summary retains all comment keys for retry'
