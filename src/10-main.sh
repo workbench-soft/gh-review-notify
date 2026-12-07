@@ -56,6 +56,7 @@ main() {
 
   # A failed search would read as "no PRs" and wipe the caches. On the first run
   # any failed call would leave events unseen, and the next run would show them.
+  poll_partial=0
   if ! list_involved_prs || ! collect_review_requests || ! collect_pr_events; then
     fail "A GitHub call failed. The next run tries again."
   fi
@@ -72,5 +73,7 @@ main() {
   # Keep acknowledged keys: GitHub may return an old event again on a changed PR.
   [ "$seeding" = 1 ] && echo "Seeded $(wc -l < "$seen_file" | tr -d ' ') past events. Only new ones will pop up."
   finished=1
+  if [ -f "$work_dir/search-limited" ]; then poll_partial=1; fi
+  record_poll_status || fail "Could not save the completed poll status."
   exit "$delivery_status"
 }

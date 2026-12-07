@@ -30,6 +30,7 @@ collect_review_requests() {
     [ "$previous" = "$updated" ] && scope=$cached_scope
     [ -n "$scope" ] || scope=$(request_scope "$url") || {
       [ "$seeding" = 0 ] || return 1
+      poll_partial=1
       keep_legacy_request_scope "$url" "$previous" "$cached_scope" "$cached_format"
       continue
     }
@@ -38,6 +39,7 @@ collect_review_requests() {
       if [ "$cached_format" != timeline-v2 ] || [ "$previous" != "$updated" ] || [ "$seeding" = 1 ]; then
         collect_request_event "$url" "$title" "$author" "$previous" "$cached_scope" "$cached_format" || {
           [ "$seeding" = 0 ] || return 1
+          poll_partial=1
           keep_legacy_request_scope "$url" "$previous" "$cached_scope" "$cached_format"
           continue
         }

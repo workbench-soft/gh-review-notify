@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- **Status** show the last completed poll and its complete, partial or delivery-pending outcome rather than the cache timestamp; early failures no longer look like completed checks.
+
 - **Poll recovery** stop before GitHub requests when local history, event or cache files cannot be initialized; release the lock and preserve existing history.
 
 - **Delivery recovery** skip a PR's comments when row extraction fails; retain its queued events and report failure.

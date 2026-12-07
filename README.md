@@ -114,11 +114,17 @@ gh api -H 'Accept: application/vnd.github.raw' repos/workbench-soft/gh-review-no
 ## No notifications?
 
 ```sh
-gh-review-notify --status   # agent, account, last run, settings
+gh-review-notify --status   # agent, account, last completed poll, settings
 gh-review-notify --test     # checks the macOS side only
 gh-review-notify --help     # lists the options
 tail ~/Library/Logs/gh-review-notify.log
 ```
+
+The last completed poll in `--status` is marked complete, partial, or delivery
+pending (including both conditions). A partial poll keeps valid notifications
+and retries failed PRs; reaching GitHub's search ceiling also counts as partial.
+A failed early poll leaves the previous completed record unchanged. If no record
+exists yet, status says so instead of guessing from a cache timestamp.
 
 "Could not read your GitHub login" in the log means the Mac was offline or
 `gh` lost its login. "A GitHub call failed" means a call hit an error or the rate

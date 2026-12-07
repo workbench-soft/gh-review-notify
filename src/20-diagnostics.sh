@@ -32,8 +32,22 @@ print_status() {
     print ($1 == "-" ? "loaded, waiting for the next run" : "running now") ", last exit code " $2 }')
   echo "agent:    ${agent:-not loaded, run install.sh}"
   echo "account:  $(gh api user --jq .login 2> /dev/null || echo 'none, gh is offline or logged out')"
-  echo "last run: $(stat -f %Sm "$updated_cache" 2> /dev/null || echo never)"
+  echo "last completed poll: $(cat "$cache_dir/last-poll.txt" 2> /dev/null || echo 'not recorded yet')"
   echo "seen:     $( (wc -l 2> /dev/null < "$seen_file" || echo 0) | tr -d ' ') events, looking $lookback_days days back, bots=$show_bots"
   echo "pending:  $( (wc -l 2> /dev/null < "$pending_file" || echo 0) | tr -d ' ') events waiting for notification delivery"
   echo "log:      $log_file"
+}
+
+# Record only a poll that reached the end of cache and delivery processing.
+record_poll_status() {
+  local outcome when
+  case "$poll_partial:$delivery_status" in
+    0:0) outcome=complete ;;
+    1:0) outcome=partial ;;
+    0:1) outcome="delivery pending" ;;
+    1:1) outcome="partial; delivery pending" ;;
+  esac
+  when=$(date '+%F %T') || return 1
+  printf '%s (%s)\n' "$when" "$outcome" > "$work_dir/poll-status" &&
+    mv "$work_dir/poll-status" "$cache_dir/last-poll.txt"
 }

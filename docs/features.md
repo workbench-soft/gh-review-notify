@@ -59,8 +59,11 @@ Spec: [review-notifications](../specs/review-notifications.md).
 
 ## Status and test
 
-- **`--status`** prints the agent state, the account, the last run, the
-  settings, pending delivery count and the log path.
+- **`--status`** prints the agent state, the account, the last completed poll,
+  its complete/partial/delivery-pending outcome, the settings, pending delivery
+  count and the log path. Early failures preserve the previous completed poll;
+  an absent record is shown explicitly. Partial polls retain valid events and
+  retry failed PRs; a search at GitHub's ceiling also counts as partial.
 - **`--test`** sends a test notification and exits nonzero if the notification helper fails.
 - **`--help`** lists the options. An unknown option prints the list and
   stops before any GitHub call.
