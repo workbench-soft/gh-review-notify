@@ -68,6 +68,8 @@ Spec: [review-notifications](../specs/review-notifications.md).
   an absent record is shown explicitly. Partial polls retain valid events and
   retry failed PRs; a search at GitHub's ceiling also counts as partial.
   A failed launchd query reports unavailable agent status, not an unloaded agent.
+  An unreadable or non-regular history or queue file shows an unavailable count;
+  a missing file counts as zero.
 - **`--test`** sends a test notification and exits nonzero if the notification helper fails.
 - **`--help`** lists the options. An unknown option prints the list and
   stops before any GitHub call.

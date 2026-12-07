@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- **Status** show unavailable history and queue counts when a cache file cannot be read, rather than reporting zero.
+
 - **Status** distinguish a failed launchd query from an unloaded agent while keeping the remaining diagnostics visible.
 
 - **Poll exclusion** hold an OS lock for the full poll lifetime, preventing a long-running poll from being overtaken and repeating notifications.

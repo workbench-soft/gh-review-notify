@@ -128,6 +128,8 @@ A failed early poll leaves the previous completed record unchanged. If no record
 exists yet, status says so instead of guessing from a cache timestamp.
 If the launchd query fails, status reports that the agent state is unavailable
 instead of suggesting a reinstall; the other diagnostics still appear.
+A missing history or pending queue file counts as zero; a failed read or
+non-regular cache file shows an unavailable count.
 
 "Could not read your GitHub login" in the log means the Mac was offline or
 `gh` lost its login. "A GitHub call failed" means a call hit an error or the rate

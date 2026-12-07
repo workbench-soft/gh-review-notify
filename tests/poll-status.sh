@@ -69,4 +69,29 @@ for mode in absent waiting running failed partial; do
   check grep -qxF "agent:    $expected" "$work/output"
   check grep -q 'last completed poll: .*partial; delivery pending' "$work/output"
 done
+# A missing cache file has zero events; an invalid path has an unknown count.
+rm -rf "$XDG_CACHE_HOME"
+run seed --status
+check grep -qx 'seen:     0 events, looking 3 days back, bots=0' "$work/output"
+check grep -qx 'pending:  0 events waiting for notification delivery' "$work/output"
+mkdir -p "$seen" "$pending"
+run seed --status
+check grep -qx 'seen:     unavailable events, looking 3 days back, bots=0' "$work/output"
+check grep -qx 'pending:  unavailable events waiting for notification delivery' "$work/output"
+rmdir "$seen" "$pending"
+printf 'a\nb\n' > "$seen"
+printf 'a\n' > "$pending"
+run seed --status
+check grep -qx 'seen:     2 events, looking 3 days back, bots=0' "$work/output"
+check grep -qx 'pending:  1 events waiting for notification delivery' "$work/output"
+cat > "$STUBS/wc" << 'STUB'
+#!/bin/bash
+printf '  7\n'
+exit 1
+STUB
+chmod +x "$STUBS/wc"
+run seed --status
+check grep -qx 'seen:     unavailable events, looking 3 days back, bots=0' "$work/output"
+check grep -qx 'pending:  unavailable events waiting for notification delivery' "$work/output"
+check test "$result" = 0
 echo 'Pass: completed, failed, partial, recovered and delivery-pending poll status'

@@ -127,6 +127,22 @@ send_test_notification() {
   echo "System Settings > Notifications > terminal-notifier > Allow notifications."
 }
 
+# Missing files have no events; a failed read cannot establish a count.
+status_count() {
+  local count
+  if [ -f "$1" ]; then
+    if count=$(wc -l 2> /dev/null < "$1"); then
+      printf '%s' "$count" | tr -d ' '
+    else
+      printf 'unavailable'
+    fi
+  elif [ -e "$1" ] || [ -L "$1" ]; then
+    printf 'unavailable'
+  else
+    printf '0'
+  fi
+}
+
 print_status() {
   local agent
   # launchctl list prints the PID, or "-" while the agent waits for its next run.
@@ -137,8 +153,8 @@ print_status() {
   echo "agent:    ${agent:-not loaded, run install.sh}"
   echo "account:  $(gh api user --jq .login 2> /dev/null || echo 'none, gh is offline or logged out')"
   echo "last completed poll: $(cat "$cache_dir/last-poll.txt" 2> /dev/null || echo 'not recorded yet')"
-  echo "seen:     $( (wc -l 2> /dev/null < "$seen_file" || echo 0) | tr -d ' ') events, looking $lookback_days days back, bots=$show_bots"
-  echo "pending:  $( (wc -l 2> /dev/null < "$pending_file" || echo 0) | tr -d ' ') events waiting for notification delivery"
+  echo "seen:     $(status_count "$seen_file") events, looking $lookback_days days back, bots=$show_bots"
+  echo "pending:  $(status_count "$pending_file") events waiting for notification delivery"
   echo "log:      $log_file"
 }
 

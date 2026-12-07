@@ -156,3 +156,9 @@ notification shows each one as it arrives.
   agents. A failed query reports unavailable status, even with partial output,
   and keeps the account and completed-poll diagnostics visible.
 - **Docs** README, feature docs, user flows and changelog.
+
+### 2026-12-07 Report unavailable cache counts in status
+
+- **Why** a failed history or queue read can look like zero events, or print two counts if `wc` emits partial output before failing.
+- **Acceptance** a missing cache file shows zero, a readable file shows its actual line count, and an existing unreadable or non-regular file shows an unavailable count without misleading partial output. Other status fields remain visible.
+- **Docs** README, feature docs, user flows and changelog.
