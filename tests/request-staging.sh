@@ -48,7 +48,7 @@ printf() {
     '%s\trequest\t%s\t%s\t%s\t%s\t%s\n') builtin printf '%s\trequest\t%s\t%s\t%s\t%s\t%s\n' "$@" ;;
     '%s\t%s\t%s\n') builtin printf '%s\t%s\t%s\n' "$@" ;;
     '%s\n') builtin printf '%s\n' "$@" ;;
-    *) echo "Unexpected staging format: $format" >&2; return 1 ;;
+    *) return 1 ;;
   esac
 }
 expect_failure() {
