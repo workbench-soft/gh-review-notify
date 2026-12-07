@@ -129,3 +129,21 @@ notification shows each one as it arrives.
   poll commits its caches or delivers notifications. Successful staging retains
   the existing event decoding and retry behavior.
 - **Docs** README, feature docs and changelog.
+
+### 2026-12-07 Keep poll exclusion for the life of the process
+
+- **Why** an active poll can outlive the 15-minute directory expiry, allowing
+  another poll to deliver the same events and overwrite its caches.
+- **Changes** hold a nonblocking OS advisory lock on a persistent private file
+  for the entire poll. Use the system Perl flock binding rather than a new
+  package or hand-written stale-owner election; macOS has no flock CLI.
+  Keep the directory marker for older installs, and recover new-format markers
+  only while holding the OS lock. Never unlink the advisory lock file.
+- **Acceptance** a live owner excludes a second process even when the marker
+  is older than 15 minutes. A terminated new owner releases its OS lock, and
+  the next process recovers its marker immediately. Legacy empty directories
+  still follow the original expiry rule. Lock errors stop before GitHub calls;
+  ordinary contention stays quiet.
+- **Limit** concurrent execution of obsolete scripts is not supported; an
+  already expired legacy lock does not identify whether its old owner is alive.
+- **Docs** README, feature and architecture docs, and changelog.
