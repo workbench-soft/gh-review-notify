@@ -1,0 +1,82 @@
+#!/bin/bash
+# Local staging errors must stop both regular polls and seeds.
+set -euo pipefail
+# shellcheck source=src/40-search.sh
+source "$(dirname "$0")/../src/40-search.sh"
+work_dir=$(mktemp -d)
+trap 'rm -rf "$work_dir"' EXIT
+url=https://github.com/example/repo/pull/1
+updated=2026-12-07T00:00:00Z
+my_login=me
+requests_cache="$work_dir/cache.tsv"
+seen_file="$work_dir/seen.txt"
+pending_file="$work_dir/pending.tsv"
+events_file="$work_dir/events.tsv"
+touch "$requests_cache" "$seen_file" "$pending_file"
+search_prs() { echo '[]'; }
+gh() { echo '[]'; }
+jq() {
+  if [ "$1" = -r ]; then
+    builtin printf '%s\t%s\t%s\t%s\n' "$url" title other "$updated"
+  else
+    builtin printf '%s\t%s\t%s\n' 42 "$updated" other
+  fi
+}
+cached_value() {
+  case "$3" in
+    2) echo 2026-12-06T00:00:00Z ;;
+    3) echo personal ;;
+    4) echo "" ;;
+  esac
+}
+parse_pr_url() {
+  pr_repo=example/repo
+  pr_number=1
+  pr_ref=repo#1
+}
+request_scope() {
+  [ "$scope" != failed ] || return 1
+  echo "$scope"
+}
+printf() {
+  [ "$1" != "$bad_format" ] || return 1
+  builtin printf "$@"
+}
+expect_failure() {
+  if collect_review_requests; then
+    echo "Accepted failed staging: $scope $bad_format" >&2
+    exit 1
+  fi
+}
+bad_format=none
+scope=personal
+for seeding in 0 1; do
+  for file in asked-me.tsv request-scopes.tsv; do
+    rm -f "$work_dir/$file"
+    mkdir "$work_dir/$file"
+    expect_failure
+    rmdir "$work_dir/$file"
+  done
+  for bad_format in '%s\t%s\t%s\t%s\n' '%s\t%s\tpersonal\ttimeline-v2\n' '%s\trequest\t%s\t%s\t%s\t%s\t%s\n'; do
+    expect_failure
+  done
+  scope=team
+  bad_format='%s\t%s\t%s\n'
+  expect_failure
+  scope=personal
+  bad_format=none
+done
+# A failed lookup retains the legacy scope only if the staging write succeeds.
+seeding=0
+scope=failed
+bad_format='%s\t%s\t%s\n'
+expect_failure
+bad_format=none
+collect_review_requests
+test -s "$work_dir/request-scopes.tsv"
+scope=personal
+: > "$events_file"
+collect_review_requests
+grep -qF "$url#review-requested-42" "$events_file"
+grep -qF timeline-v2 "$work_dir/request-scopes.tsv"
+echo 'Pass: review request staging failures stop the poll'

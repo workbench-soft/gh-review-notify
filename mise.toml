@@ -34,6 +34,7 @@ run = [
   "bash tests/event-parse-retry.sh",
   "bash tests/cache-setup.sh",
   "bash tests/review-requests.sh",
+  "bash tests/request-staging.sh",
   "bash tests/search-limits.sh",
 ]
 
