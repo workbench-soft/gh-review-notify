@@ -55,3 +55,13 @@ Fixture tests never contact GitHub or send a real desktop notification.
 - **Acceptance** if either summary pipeline fails, skip the group, retain its
   pending keys and return failure. Retry successfully on the next poll.
 - **Docs** README, feature docs and changelog.
+
+### 2026-12-07 Stop delivery when acknowledgement cannot be saved
+
+- **Why** if a notification succeeds but writing its acknowledgement fails,
+  sending more notifications can increase the number that repeat on retry.
+- **Acceptance** stop further delivery after the first failed acknowledgement,
+  return failure and retain unacknowledged events for retry. A helper failure
+  alone still permits delivery of independent events. Cover individual and
+  folded notifications in regression tests.
+- **Docs** README, feature docs and changelog.
