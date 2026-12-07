@@ -289,12 +289,12 @@ request_scope() { # PR url; prints personal or team
 # A seed reads them all, since a PR it skips would pop up its past events later.
 collect_pr_events() {
   local url title updated pr_author fetched
-  sort -t$'\t' -k1,1 -u "$work_dir/involved.tsv" "$work_dir/asked-me.tsv" > "$work_dir/watched.tsv"
+  sort -t$'\t' -k1,1 -u "$work_dir/involved.tsv" "$work_dir/asked-me.tsv" > "$work_dir/watched.tsv" || return 1
 
-  : > "$work_dir/next-updated.tsv"
+  : > "$work_dir/next-updated.tsv" || return 1
   while IFS=$'\t' read -r url title updated pr_author; do
     if [ "$seeding" = 0 ] && [ "$(cached_value "$updated_cache" "$url" 2)" = "$updated" ]; then
-      printf '%s\t%s\n' "$url" "$updated" >> "$work_dir/next-updated.tsv"
+      printf '%s\t%s\n' "$url" "$updated" >> "$work_dir/next-updated.tsv" || return 1
       continue
     fi
 
@@ -309,12 +309,12 @@ collect_pr_events() {
     # After a failed call or decode the PR stays out of the cache, so the next run reads it again.
     # The first run stops instead, since the next run would show the events it missed.
     if [ "$fetched" = 1 ]; then
-      printf '%s\t%s\n' "$url" "$updated" >> "$work_dir/next-updated.tsv"
+      printf '%s\t%s\n' "$url" "$updated" >> "$work_dir/next-updated.tsv" || return 1
     else
       [ "$seeding" = 0 ] || return 1
       poll_partial=1
     fi
-  done < "$work_dir/watched.tsv"
+  done < "$work_dir/watched.tsv" || return 1
   return 0
 }
 
