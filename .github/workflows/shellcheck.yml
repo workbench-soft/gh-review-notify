@@ -15,6 +15,7 @@ concurrency:
 # The job only reads the repo.
 permissions:
   contents: read
+  actions: read
 
 # Steps run in bash. On Windows the default would be PowerShell.
 defaults:
@@ -29,7 +30,10 @@ jobs:
     timeout-minutes: 20
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
       # mise.toml pins jq, shellcheck, shfmt and oxfmt.
       - uses: jdx/mise-action@3277a0f272901982804abc53abd93520db809be4 # v5.4.0
+      - uses: workbench-soft/ci/actions/source-lines@f9099ca23631366717759efdaf7780a598995dfb # Reviewed shared guard
       - run: mise run lint
       - run: mise run test
