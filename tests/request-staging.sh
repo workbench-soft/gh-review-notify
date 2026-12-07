@@ -40,7 +40,16 @@ request_scope() {
 }
 printf() {
   [ "$1" != "$bad_format" ] || return 1
-  builtin printf "$@"
+  local format=$1
+  shift
+  case "$format" in
+    '%s\t%s\t%s\t%s\n') builtin printf '%s\t%s\t%s\t%s\n' "$@" ;;
+    '%s\t%s\tpersonal\ttimeline-v2\n') builtin printf '%s\t%s\tpersonal\ttimeline-v2\n' "$@" ;;
+    '%s\trequest\t%s\t%s\t%s\t%s\t%s\n') builtin printf '%s\trequest\t%s\t%s\t%s\t%s\t%s\n' "$@" ;;
+    '%s\t%s\t%s\n') builtin printf '%s\t%s\t%s\n' "$@" ;;
+    '%s\n') builtin printf '%s\n' "$@" ;;
+    *) return 1 ;;
+  esac
 }
 expect_failure() {
   if collect_review_requests; then
