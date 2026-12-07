@@ -56,3 +56,21 @@ printf '%s\t%s\n' "$url" "$updated" > "$work_dir/expected.tsv"
 cmp "$work_dir/expected.tsv" "$work_dir/next-updated.tsv"
 test "$(wc -l < "$events_file" | tr -d ' ')" = 3
 echo 'Pass: failed decoding retries each event source without discarding valid rows'
+
+# A missing watched input or blocked timestamp file must fail the whole poll.
+for seeding in 0 1; do
+  rm "$work_dir/asked-me.tsv"
+  if collect_pr_events; then
+    echo 'Accepted incomplete watched PR list' >&2
+    exit 1
+  fi
+  touch "$work_dir/asked-me.tsv"
+  rm -f "$work_dir/next-updated.tsv"
+  mkdir "$work_dir/next-updated.tsv"
+  if collect_pr_events; then
+    echo 'Accepted unwritable timestamp cache' >&2
+    exit 1
+  fi
+  rmdir "$work_dir/next-updated.tsv"
+done
+echo 'Pass: local PR staging failures stop the poll'
