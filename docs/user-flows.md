@@ -51,6 +51,7 @@ flowchart LR
    checked or a search reached GitHub's limit; valid notifications still arrive.
    A failed early poll does not replace that record. A failed launchd query
    means the agent state is unknown, not that the agent needs reinstalling.
+   An unavailable history or queue count means the cache file could not be read.
 2. `gh-review-notify --test` sends a test notification.
 3. A failed helper prints an error and leaves events pending. After fixing the helper, `--test` checks it again; the next successful poll retries queued events.
 4. If the helper succeeds but no banner appears, the person allows terminal-notifier in System Settings > Notifications.
