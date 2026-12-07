@@ -28,8 +28,10 @@ send_test_notification() {
 print_status() {
   local agent
   # launchctl list prints the PID, or "-" while the agent waits for its next run.
-  agent=$(launchctl list 2> /dev/null | awk '$3 == "io.github.gh-review-notify" {
-    print ($1 == "-" ? "loaded, waiting for the next run" : "running now") ", last exit code " $2 }')
+  if ! agent=$(launchctl list 2> /dev/null | awk '$3 == "io.github.gh-review-notify" {
+    print ($1 == "-" ? "loaded, waiting for the next run" : "running now") ", last exit code " $2 }'); then
+    agent="status unavailable (launchctl query failed)"
+  fi
   echo "agent:    ${agent:-not loaded, run install.sh}"
   echo "account:  $(gh api user --jq .login 2> /dev/null || echo 'none, gh is offline or logged out')"
   echo "last completed poll: $(cat "$cache_dir/last-poll.txt" 2> /dev/null || echo 'not recorded yet')"

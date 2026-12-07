@@ -147,3 +147,12 @@ notification shows each one as it arrives.
 - **Limit** concurrent execution of obsolete scripts is not supported; an
   already expired legacy lock does not identify whether its old owner is alive.
 - **Docs** README, feature and architecture docs, and changelog.
+
+### 2026-12-07 Distinguish unavailable agent status from an unloaded agent
+
+- **Why** a failed `launchctl list` currently looks like an unloaded agent and
+  suggests reinstalling even when its actual state is unknown.
+- **Acceptance** a successful query distinguishes running, waiting and absent
+  agents. A failed query reports unavailable status, even with partial output,
+  and keeps the account and completed-poll diagnostics visible.
+- **Docs** README, feature docs, user flows and changelog.
