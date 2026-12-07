@@ -47,3 +47,11 @@ Fixture tests never contact GitHub or send a real desktop notification.
   group, return failure and retain its queued events. Other successful groups
   may still be acknowledged normally.
 - **Docs** README, feature docs and changelog.
+
+### 2026-12-07 Retry failed folded comment summaries
+
+- **Why** a failed sort or author summary pipeline can send an incomplete
+  notification and acknowledge all comments despite the local error.
+- **Acceptance** if either summary pipeline fails, skip the group, retain its
+  pending keys and return failure. Retry successfully on the next poll.
+- **Docs** README, feature docs and changelog.
