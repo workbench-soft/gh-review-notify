@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- **Delivery recovery** stop further notification delivery if saving an acknowledgement fails, limiting repeat notifications on retry.
+
 - **Delivery recovery** retry a folded comment group if sorting its latest comment or author summary fails, without acknowledging its events.
 
 - **Poll recovery** stop on failed local PR list or timestamp staging instead of treating incomplete results as a successful poll.

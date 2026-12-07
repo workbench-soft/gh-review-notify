@@ -87,6 +87,8 @@ regression test covers duplicate event keys, persisted payload precedence and
 partial acknowledgement. If preparing the individual or grouped notification
 files fails, delivery returns a failure status and queued events remain for retry.
 If extracting one PR's comments or preparing its folded summary fails, that group
-is skipped without acknowledgement.
+is skipped without acknowledgement. If writing an acknowledgement fails after a
+successful helper call, further delivery stops to limit repeated notifications on
+retry. Helper failures alone still allow independent events to be delivered.
 
 Spec: [delivery-retry](../specs/delivery-retry.md).
