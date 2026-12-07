@@ -28,6 +28,7 @@ run = [
   "bash tests/delivery-group-errors.sh",
   "bash tests/delivery-ack-errors.sh",
   "bash tests/poll-lock.sh",
+  "bash tests/poll-lock-lifetime.sh",
   "bash tests/poll-init.sh",
   "bash tests/poll-status.sh",
   "bash tests/event-parse-retry.sh",

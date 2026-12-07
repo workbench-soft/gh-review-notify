@@ -11,11 +11,42 @@ trim_log() {
   rm -f "$trim"
 }
 
-# A manual run and the agent take turns, so the same comment can't pop up twice.
-# A lock left by a crashed run expires after 15 minutes.
+# FD 9 holds the kernel lock until the poll (and inherited descriptors) exits.
+# Never unlink the lock file: contenders must always open the same inode.
 take_lock() {
+  local status
+  exec 9>> "$lock_dir.flock" || return 2
+  # shellcheck disable=SC2016 # Perl reads its own error variable.
+  perl -MFcntl=:flock -MErrno=EAGAIN,EWOULDBLOCK -e '
+    exit 0 if flock(STDIN, LOCK_EX | LOCK_NB);
+    exit(($! == EAGAIN || $! == EWOULDBLOCK) ? 1 : 2);
+  ' <&9 || {
+    status=$?
+    exec 9>&-
+    if [ "$status" = 1 ]; then return 1; fi
+    return 2
+  }
+
+  # New-format markers are only recovered under the kernel lock. An empty
+  # legacy directory retains the previous expiry rule for upgrades.
+  if [ -f "$lock_dir/kernel-lock" ]; then return 0; fi
   find "$lock_dir" -maxdepth 0 -mmin +15 -exec rmdir {} \; 2> /dev/null
-  mkdir "$lock_dir" 2> /dev/null
+  if ! mkdir "$lock_dir" 2> /dev/null; then
+    exec 9>&-
+    if [ -d "$lock_dir" ]; then return 1; fi
+    return 2
+  fi
+  if ! : > "$lock_dir/kernel-lock"; then
+    rmdir "$lock_dir"
+    exec 9>&-
+    return 2
+  fi
+}
+
+release_lock() {
+  rm -f "$lock_dir/kernel-lock"
+  rmdir "$lock_dir"
+  exec 9>&-
 }
 
 # A first run that stops early removes seen.txt, so the next run seeds again
@@ -23,5 +54,6 @@ take_lock() {
 # shellcheck disable=SC2329 # the EXIT trap calls it.
 clean_up() {
   [ "$seeding" = 1 ] && [ "$finished" = 0 ] && rm -f "$seen_file"
-  rm -rf "$work_dir" "$lock_dir"
+  rm -rf "$work_dir"
+  release_lock
 }

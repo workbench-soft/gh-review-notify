@@ -17,10 +17,13 @@ if (take_lock); then
 fi
 test -d "$lock_dir"
 
-# A crashed poll's empty expired lock is recoverable.
+# A crashed legacy poll's empty expired lock is recoverable.
+release_lock
+mkdir "$lock_dir"
 touch -t 200001010000 "$lock_dir"
 take_lock || exit 1
 test -d "$lock_dir"
+release_lock
 
 check_cleanup() {
   seeding=$1
@@ -83,5 +86,5 @@ for cache in "$updated_cache" "$requests_cache" "$pending_file"; do
   test "$(cat "$cache")" = preserved
 done
 take_lock || exit 1
-rmdir "$lock_dir"
+release_lock
 echo 'Pass: poll lock, seed cleanup and workspace allocation failure'

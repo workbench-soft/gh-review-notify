@@ -33,9 +33,12 @@ main() {
   if ! mkdir -p "$cache_dir" || ! chmod 700 "$cache_dir"; then
     fail "Could not prepare the private cache directory."
   fi
-  take_lock || exit 0
+  take_lock || {
+    if [ "$?" = 1 ]; then exit 0; fi
+    fail "Could not acquire the poll lock."
+  }
   work_dir=$(mktemp -d) || {
-    rmdir "$lock_dir"
+    release_lock
     fail "Could not create the temporary poll workspace."
   }
   seeding=0

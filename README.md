@@ -63,7 +63,8 @@ without a count limit so a changed PR cannot replay an older event.
 ## Install
 
 You need macOS and the [GitHub CLI](https://cli.github.com), logged in. The
-install fetches the files through `gh`.
+install fetches the files through `gh`. The poll uses macOS's system Perl for
+an OS file lock; no extra package is needed.
 
 ```sh
 /bin/bash -c "$(gh api -H 'Accept: application/vnd.github.raw' repos/workbench-soft/gh-review-notify/contents/install.sh)"
@@ -142,9 +143,9 @@ It works with github.com only. Enterprise hosts are out.
 `tests/fixtures`, feeds `install.sh` and the script bad settings, and runs the release scripts on a scratch repo. Stubs stand in for `gh`, the macOS `date` and
 `terminal-notifier`, so it runs on Windows too. The queue regression test checks
 that re-fetched events do not duplicate pending notifications and that partial
-acknowledgement retains the other events. The poll lock test checks fresh-lock
-exclusion, expired-lock recovery, seed cleanup and failed temporary workspace
-allocation. The poll initialization test checks that local file failures stop
+acknowledgement retains the other events. The poll lock tests check exclusion even after 15 minutes, recovery after a
+process exits, legacy expired-lock recovery, seed cleanup and failed local
+lock or workspace allocation. Do not run old and new script copies together. The poll initialization test checks that local file failures stop
 before GitHub calls and preserve existing history. The cache setup test checks
 that a directory or permission failure stops before GitHub calls or cache writes.
 The event decoding test checks that malformed responses retry without losing valid events.

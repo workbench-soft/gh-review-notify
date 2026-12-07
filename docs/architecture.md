@@ -24,7 +24,9 @@ flowchart LR
 
 ## One run
 
-1. **Lock** `take_lock` makes `lock/`. A second run quits at once.
+1. **Lock** `take_lock` holds an OS advisory lock on the persistent
+   `lock.flock` file and keeps a directory marker in `lock/`. A second run
+   quits at once, even if the owner runs for more than 15 minutes.
 2. **List PRs** `list_involved_prs` searches open PRs you authored, take part
    in or reviewed, updated in the last 3 days. A failed search stops the run
    before any cache file changes.
@@ -68,7 +70,8 @@ account only, since it lists the URLs of private PRs:
 | `pr-updated.tsv`      | PR url and the `updatedAt` read last time                                                             |
 | `review-requests.tsv` | PR url, `updatedAt`, and `personal` or `team`, with a fourth `timeline-v2` field for personal lookups |
 | `pending.tsv`         | full payloads waiting for acknowledged delivery                                                       |
-| `lock/`               | present while a run is going                                                                          |
+| `lock/`               | compatibility marker; recovered under the OS lock after an interrupted poll                           |
+| `lock.flock`          | persistent inode for process-lifetime exclusion; never unlink while installed                         |
 
 An event key is the GitHub URL of the review or comment. A review request uses
 the PR URL plus `#review-requested-` and the GitHub timeline event ID.
