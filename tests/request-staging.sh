@@ -13,7 +13,7 @@ seen_file="$work_dir/seen.txt"
 pending_file="$work_dir/pending.tsv"
 events_file="$work_dir/events.tsv"
 touch "$requests_cache" "$seen_file" "$pending_file"
-printf '%s\t%s\tpersonal\n' "$fixture_url" 2026-12-06T00:00:00Z > "$requests_cache"
+builtin printf '%s\t%s\tpersonal\n' "$fixture_url" 2026-12-06T00:00:00Z > "$requests_cache"
 search_prs() { echo '[]'; }
 gh() { echo '[]'; }
 jq() {
