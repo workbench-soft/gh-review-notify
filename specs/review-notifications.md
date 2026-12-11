@@ -172,3 +172,9 @@ notification shows each one as it arrives.
   request after a failed lookup. Successful polls retain existing retry and
   deduplication behavior.
 - **Docs** README, feature docs and changelog.
+
+### 2026-12-11 Read each review request cache row once
+
+- **Why** each search hit reads three fields from the same local cache in three separate `awk` processes.
+- **Changes** read the timestamp, scope and format together in one lookup. Keep the first matching row, including legacy rows without the format field; leave the cache format and notification rules unchanged.
+- **Acceptance** the two-hit fixture performs two cache lookups instead of six. Repeated requests, failed lookups and legacy migration retain their existing behavior.
