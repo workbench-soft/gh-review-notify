@@ -33,7 +33,8 @@ flowchart LR
 3. **Review requests** `collect_review_requests` keeps the requests that name
    you, and drops the team ones. A failed lookup stays out of the cache, so
    the next run asks again. A personal request uses the latest named timeline event;
-   an unchanged PR reuses its cached lookup.
+   an unchanged PR reuses its cached lookup. Each hit reads its cached timestamp,
+   scope and format in one pass, including legacy rows without a format.
 4. **Read events** `collect_pr_events` reads reviews and comments of each PR
    whose `updatedAt` moved, or every PR on a seed. A conversation comment
    counts when it was written in the last 3 days, whatever its last edit.

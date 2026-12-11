@@ -16,16 +16,15 @@ search_open_prs() {
 # GitHub search also lists a review asked of a team you belong to. Each hit is
 # checked for your own login, and the answer holds until the PR changes again.
 collect_review_requests() {
-  local url title author updated scope previous cached_scope cached_format
+  local url title author updated scope previous cached_scope cached_format cached_row
   search_prs --review-requested @me --state open |
     jq -r '.[] | [.url, .title, .author.login, .updatedAt] | @tsv' > "$work_dir/request-hits.tsv" || return 1
 
   : > "$work_dir/asked-me.tsv" || return 1
   : > "$work_dir/request-scopes.tsv" || return 1
   while IFS=$'\t' read -r url title author updated; do
-    previous=$(cached_value "$requests_cache" "$url" 2)
-    cached_scope=$(cached_value "$requests_cache" "$url" 3)
-    cached_format=$(cached_value "$requests_cache" "$url" 4)
+    cached_row=$(awk -F'\t' -v u="$url" '$1 == u { print $2 "|" $3 "|" $4; exit }' "$requests_cache") || return 1
+    IFS='|' read -r previous cached_scope cached_format <<< "$cached_row"
     scope=""
     [ "$previous" = "$updated" ] && scope=$cached_scope
     [ -n "$scope" ] || scope=$(request_scope "$url") || {

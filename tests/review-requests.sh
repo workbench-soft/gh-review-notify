@@ -7,7 +7,17 @@ cp -R "$tests/fixtures/seed" "$case_dir"
 url=https://github.com/acme/web/pull/3
 timeline="$case_dir/repos_acme_web_issues_3_timeline.json"
 hits="$case_dir/search--review-requested.json"
+export CACHE_LOOKUPS="$work/cache-lookups"
+cat > "$STUBS/awk" << 'STUB'
+#!/bin/bash
+if [[ "${*: -1}" == "$XDG_CACHE_HOME/gh-review-notify/review-requests.tsv" ]]; then
+  printf '%s\n' lookup >> "$CACHE_LOOKUPS"
+fi
+exec "$TEST_SYSTEM_BIN/awk" "$@"
+STUB
+chmod +x "$STUBS/awk"
 poll() {
+  : > "$CACHE_LOOKUPS"
   : > "$GH_CALLS"
   : > "$NOTIFICATIONS"
   result=0
@@ -21,6 +31,8 @@ update_request() {
 }
 poll
 check test "$result" = 0
+# The two request hits need one cache scan each (not three).
+check test "$(wc -l < "$CACHE_LOOKUPS" | tr -d ' ')" = 2
 check test ! -s "$NOTIFICATIONS"
 check grep -qxF "$url#review-requested-301" "$seen"
 

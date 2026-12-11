@@ -13,6 +13,7 @@ seen_file="$work_dir/seen.txt"
 pending_file="$work_dir/pending.tsv"
 events_file="$work_dir/events.tsv"
 touch "$requests_cache" "$seen_file" "$pending_file"
+printf '%s\t%s\tpersonal\n' "$fixture_url" 2026-12-06T00:00:00Z > "$requests_cache"
 search_prs() { echo '[]'; }
 gh() { echo '[]'; }
 jq() {
@@ -21,13 +22,6 @@ jq() {
   else
     builtin printf '%s\t%s\t%s\n' 42 "$fixture_updated" other
   fi
-}
-cached_value() {
-  case "$3" in
-    2) echo 2026-12-06T00:00:00Z ;;
-    3) echo personal ;;
-    4) echo "" ;;
-  esac
 }
 parse_pr_url() {
   pr_repo=example/repo
