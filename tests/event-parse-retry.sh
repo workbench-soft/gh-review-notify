@@ -1,5 +1,5 @@
 #!/bin/bash
-# A successful transport with malformed JSON must not acknowledge the PR timestamp.
+# A failed transport or malformed JSON must not acknowledge the PR timestamp.
 set -euo pipefail
 # shellcheck source=src/50-events.sh
 source "$(dirname "$0")/../src/50-events.sh"
@@ -17,7 +17,7 @@ updated=2026-12-06T00:00:00Z
 printf '%s\t%s\t%s\t%s\n' "$url" title "$updated" me > "$work_dir/involved.tsv"
 touch "$updated_cache" "$work_dir/asked-me.tsv"
 
-# The fake transport exits zero even when the JSON is invalid.
+# The fake transport can fail or exit zero with invalid JSON.
 gh() {
   local kind
   case "$3" in
@@ -27,6 +27,7 @@ gh() {
     *) return 1 ;;
   esac
   if [ "$kind" = "$bad" ]; then
+    [ "$failure_mode" != transport ] || return 1
     printf '%s\n' '{broken'
   else
     jq -cn --arg key "$url#$kind" --arg when "$updated" \
@@ -34,28 +35,34 @@ gh() {
   fi
 }
 
-for bad in reviews conversation inline_comments; do
-  seeding=0
-  : > "$events_file"
-  collect_pr_events || exit 1
-  test ! -s "$work_dir/next-updated.tsv"
-  test "$(wc -l < "$events_file" | tr -d ' ')" = 2
-  seeding=1
-  : > "$events_file"
-  if collect_pr_events; then
-    echo "Seed accepted malformed $bad JSON" >&2
-    exit 1
-  fi
-  test ! -s "$work_dir/next-updated.tsv"
+for failure_mode in decode transport; do
+  for bad in reviews conversation inline_comments; do
+    seeding=0
+    poll_partial=0
+    : > "$events_file"
+    collect_pr_events || exit 1
+    test ! -s "$work_dir/next-updated.tsv"
+    test "$poll_partial" = 1
+    test "$(wc -l < "$events_file" | tr -d ' ')" = 2
+    seeding=1
+    : > "$events_file"
+    if collect_pr_events; then
+      echo "Seed accepted $failure_mode failure from $bad" >&2
+      exit 1
+    fi
+    test ! -s "$work_dir/next-updated.tsv"
+  done
 done
 bad=none
 seeding=0
+poll_partial=0
 : > "$events_file"
 collect_pr_events || exit 1
 printf '%s\t%s\n' "$url" "$updated" > "$work_dir/expected.tsv"
 cmp "$work_dir/expected.tsv" "$work_dir/next-updated.tsv"
+test "$poll_partial" = 0
 test "$(wc -l < "$events_file" | tr -d ' ')" = 3
-echo 'Pass: failed decoding retries each event source without discarding valid rows'
+echo 'Pass: failed transport or decoding retries each event source without discarding valid rows'
 
 # A missing watched input or blocked timestamp file must fail the whole poll.
 for seeding in 0 1; do

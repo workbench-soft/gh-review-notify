@@ -2,7 +2,7 @@
 # Reads the reviews and comments of each PR whose updatedAt moved since the last run.
 # A seed reads them all, since a PR it skips would pop up its past events later.
 collect_pr_events() {
-  local url title updated pr_author fetched
+  local url title updated pr_author
   sort -t$'\t' -k1,1 -u "$work_dir/involved.tsv" "$work_dir/asked-me.tsv" > "$work_dir/watched.tsv" || return 1
 
   : > "$work_dir/next-updated.tsv" || return 1
@@ -12,17 +12,9 @@ collect_pr_events() {
       continue
     fi
 
-    parse_pr_url "$url"
-    fetched=1
-    gh api --paginate "repos/$pr_repo/pulls/$pr_number/reviews?per_page=100" > "$work_dir/reviews.json" 2> /dev/null || fetched=0
-    gh api --paginate "repos/$pr_repo/issues/$pr_number/comments?since=$since_time&per_page=100" > "$work_dir/conversation.json" 2> /dev/null || fetched=0
-    gh api --paginate "repos/$pr_repo/pulls/$pr_number/comments?since=$since_time&per_page=100" > "$work_dir/diff.json" 2> /dev/null || fetched=0
-    # The title comes from a TSV row, and pr_event_rows escapes it again.
-    pr_event_rows "$(from_tsv "$title")" "$pr_author" >> "$events_file" || fetched=0
-
     # After a failed call or decode the PR stays out of the cache, so the next run reads it again.
     # The first run stops instead, since the next run would show the events it missed.
-    if [ "$fetched" = 1 ]; then
+    if fetch_pr_event_rows "$url" "$title" "$pr_author" >> "$events_file"; then
       printf '%s\t%s\n' "$url" "$updated" >> "$work_dir/next-updated.tsv" || return 1
     else
       [ "$seeding" = 0 ] || return 1
@@ -30,6 +22,19 @@ collect_pr_events() {
     fi
   done < "$work_dir/watched.tsv" || return 1
   return 0
+}
+
+# Fetch and decode all three sources, even after a failure, so successful rows
+# can still enter the durable queue. A nonzero result prevents cache acknowledgement.
+fetch_pr_event_rows() { # PR url, escaped title, PR author
+  local failed=0
+  parse_pr_url "$1"
+  gh api --paginate "repos/$pr_repo/pulls/$pr_number/reviews?per_page=100" > "$work_dir/reviews.json" 2> /dev/null || failed=1
+  gh api --paginate "repos/$pr_repo/issues/$pr_number/comments?since=$since_time&per_page=100" > "$work_dir/conversation.json" 2> /dev/null || failed=1
+  gh api --paginate "repos/$pr_repo/pulls/$pr_number/comments?since=$since_time&per_page=100" > "$work_dir/diff.json" 2> /dev/null || failed=1
+  # The title comes from a TSV row, and pr_event_rows escapes it again.
+  pr_event_rows "$(from_tsv "$2")" "$3" || failed=1
+  return "$failed"
 }
 
 # Prints a row per review or comment by another person:

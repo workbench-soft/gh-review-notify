@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Separate event fetching from PR timestamp acknowledgement; regression checks cover transport and decode failures for all three event sources.
+
 - CI: keep the shellcheck checkout token out of later Git commands.
 
 - Separate comment-group delivery from the polling dispatcher while preserving notification and acknowledgement behavior.
