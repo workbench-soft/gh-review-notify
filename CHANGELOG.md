@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- CI: keep the shellcheck checkout token out of later Git commands.
+
 - Separate comment-group delivery from the polling dispatcher while preserving notification and acknowledgement behavior.
 
 - **Poll recovery** stop on failed local review-request staging writes before saving caches or delivering notifications.
