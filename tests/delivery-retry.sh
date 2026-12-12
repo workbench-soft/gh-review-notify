@@ -44,4 +44,19 @@ run next
 check test "$result" = 0
 check test ! -s "$NOTIFICATIONS"
 check test ! -s "$pending"
+
+# A complete poll can still have notifications waiting for delivery.
+rm -rf "$XDG_CACHE_HOME"
+export NOW=1761739320
+run seed
+check test "$result" = 0
+cp -R "$tests/fixtures/next" "$work/complete"
+rm "$work/complete/repos_acme_web_pulls_7.json.fail"
+printf '%s\n' '{"requested_reviewers":[]}' > "$work/complete/repos_acme_web_pulls_7.json"
+delivery_result=0
+NOTIFIER_MODE=fail FIXTURES="$work/complete" bash "$work/notify" > "$work/output" 2>&1 || delivery_result=$?
+check test "$delivery_result" = 1
+check test -s "$pending"
+run next --status
+check grep -q '^last completed poll: .* (delivery pending)$' "$work/output"
 echo 'Pass: failed, partial, grouped, expired-window and confirmed delivery recovery'
