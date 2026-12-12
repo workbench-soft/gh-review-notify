@@ -46,6 +46,13 @@ flowchart LR
 
 ## Troubleshoot
 
+If the shell cannot find the command, run the installed script directly:
+
+```sh
+"$HOME/.local/bin/gh-review-notify" --status
+"$HOME/.local/bin/gh-review-notify" --test
+```
+
 1. The person runs `gh-review-notify --status` to see the agent, the account
    and the last completed poll. A partial outcome means some PRs could not be
    checked or a search reached GitHub's limit; valid notifications still arrive.

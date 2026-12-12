@@ -83,8 +83,13 @@ cd gh-review-notify && ./install.sh
 ```
 
 The install ends with a test notification. If it doesn't show, switch on
-**System Settings > Notifications > terminal-notifier** and run
-`gh-review-notify --test`.
+**System Settings > Notifications > terminal-notifier** and run:
+
+```sh
+"$HOME/.local/bin/gh-review-notify" --test
+```
+
+The full path works before you add the folder to your `PATH`.
 
 ## Settings
 
@@ -114,12 +119,17 @@ gh api -H 'Accept: application/vnd.github.raw' repos/workbench-soft/gh-review-no
 
 ## No notifications?
 
+Run these commands even if the install folder is missing from your `PATH`:
+
 ```sh
-gh-review-notify --status   # agent, account, last completed poll, settings
-gh-review-notify --test     # checks the macOS side only
-gh-review-notify --help     # lists the options
+"$HOME/.local/bin/gh-review-notify" --status
+"$HOME/.local/bin/gh-review-notify" --test
+"$HOME/.local/bin/gh-review-notify" --help
 tail ~/Library/Logs/gh-review-notify.log
 ```
+
+Status reports the agent, account, last completed poll and settings.
+The test checks the macOS side only.
 
 The last completed poll in `--status` is marked complete, partial, or delivery
 pending (including both conditions). A partial poll keeps valid notifications
