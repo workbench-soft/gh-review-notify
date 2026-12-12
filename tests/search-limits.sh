@@ -61,14 +61,17 @@ test "$(wc -l < "$work_dir/request-hits.tsv" | tr -d ' ')" = 101
 test "$(cat "$events_file")" = https://github.com/acme/test/pull/101
 test ! -s "$work_dir/log"
 
+# The poll reads this marker to distinguish a partial search from a complete one.
 search_count=999
 search_open_prs --author @me > "$work_dir/results" 2> "$work_dir/log"
 test "$(jq length "$work_dir/results")" = 999
 test ! -s "$work_dir/log"
+test ! -e "$work_dir/search-limited"
 search_count=1000
 search_open_prs --author @me > "$work_dir/results" 2> "$work_dir/log"
 test "$(jq length "$work_dir/results")" = 1000
 grep -q 'results may be incomplete' "$work_dir/log"
+test -f "$work_dir/search-limited"
 
 search_fail=1
 if search_open_prs --author @me || collect_review_requests; then
