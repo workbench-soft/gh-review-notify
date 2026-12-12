@@ -8,11 +8,11 @@ trap 'rm -rf "$work_dir"' EXIT
 printf '%s\n' $'https://github.com/acme/api/pull/1#review-1\tapproved' > "$work_dir/fresh.tsv"
 notify_each() {
   if [ -s "$1" ]; then
-    touch "$work_dir/notified"
+    printf 'individual\n' > "$work_dir/notified"
   fi
 }
 show_notification() {
-  touch "$work_dir/notified"
+  printf 'folded\n' > "$work_dir/notified"
 }
 subtitle_for() { printf '%s' "$1"; }
 from_tsv() { printf '%s' "$1"; }
@@ -30,7 +30,7 @@ done
 
 # Both individual and folded comments must wait for successful row extraction.
 seen_file="$work_dir/seen.txt"
-for count in 1 5; do
+for count in 1 4 5; do
   : > "$seen_file"
   : > "$work_dir/fresh.tsv"
   for key in 1 2 3 4 5; do
@@ -49,6 +49,11 @@ for count in 1 5; do
   rmdir "$work_dir/pr-comments.tsv" || exit 1
   deliver_notifications || exit 1
   test -e "$work_dir/notified" || exit 1
+  if [ "$count" -le 4 ]; then
+    test "$(cat "$work_dir/notified")" = individual || exit 1
+  else
+    test "$(cat "$work_dir/notified")" = folded || exit 1
+  fi
   rm "$work_dir/notified" "$work_dir/pr-comments.tsv" || exit 1
 done
 echo 'Pass: failed delivery grouping retains pending events'
