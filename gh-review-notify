@@ -443,7 +443,7 @@ delivery_failed() {
 }
 
 deliver_notifications() {
-  local count url rows last who status failed=0
+  local count url status failed=0
   # An approval or a change request stays separate from a batch of comments.
   awk -F'\t' '$2 != "comment"' "$work_dir/fresh.tsv" > "$work_dir/alone.tsv" || return 1
   awk -F'\t' '$2 == "comment"' "$work_dir/fresh.tsv" > "$work_dir/comments.tsv" || return 1
@@ -455,34 +455,35 @@ deliver_notifications() {
     failed=1
   }
   while read -r count url; do
-    rows="$work_dir/pr-comments.tsv"
-    awk -F'\t' -v u="$url#" 'index($1, u) == 1' "$work_dir/comments.tsv" > "$rows" || {
+    notify_comment_group "$count" "$url" || {
+      status=$?
+      [ "$status" -ne 2 ] || return 1
       failed=1
-      continue
     }
-    if [ "$count" -le 4 ]; then
-      notify_each "$rows" || {
-        status=$?
-        [ "$status" -ne 2 ] || return 1
-        failed=1
-      }
-      continue
-    fi
-    if ! last=$(sort -t$'\t' -k3,3 "$rows" | tail -1) ||
-      ! who=$(cut -f4 "$rows" | sort -u | paste -sd "," - | sed 's/,/, /g'); then
-      failed=1
-      continue
-    fi
-    if show_notification "💬 $count new comments · $(cut -f5 <<< "$last")" \
-      "$(subtitle_for "$who" "$(cut -f6 <<< "$last")" "$(cut -f3 <<< "$last")")" \
-      "$(from_tsv "$(cut -f7 <<< "$last")")" "$url"; then
-      cut -f1 "$rows" >> "$seen_file" || return 1
-    else
-      delivery_failed "$(cut -f5 <<< "$last")"
-      failed=1
-    fi
   done < "$work_dir/groups.tsv"
   return "$failed"
+}
+
+# Return 2 on acknowledgement failure, just like notify_each.
+notify_comment_group() { # count, PR url
+  local count=$1 url=$2 rows="$work_dir/pr-comments.tsv" last who
+  awk -F'\t' -v u="$url#" 'index($1, u) == 1' "$work_dir/comments.tsv" > "$rows" || return 1
+  if [ "$count" -le 4 ]; then
+    notify_each "$rows"
+    return $?
+  fi
+  if ! last=$(sort -t$'\t' -k3,3 "$rows" | tail -1) ||
+    ! who=$(cut -f4 "$rows" | sort -u | paste -sd "," - | sed 's/,/, /g'); then
+    return 1
+  fi
+  if show_notification "💬 $count new comments · $(cut -f5 <<< "$last")" \
+    "$(subtitle_for "$who" "$(cut -f6 <<< "$last")" "$(cut -f3 <<< "$last")")" \
+    "$(from_tsv "$(cut -f7 <<< "$last")")" "$url"; then
+    cut -f1 "$rows" >> "$seen_file" || return 2
+  else
+    delivery_failed "$(cut -f5 <<< "$last")"
+    return 1
+  fi
 }
 
 # Return 2 on acknowledgement failure so the caller stops all delivery.

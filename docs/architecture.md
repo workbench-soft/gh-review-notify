@@ -41,7 +41,7 @@ flowchart LR
    A failed event response decode leaves the PR out of the timestamp cache;
    a regular poll keeps valid rows, while an incomplete seed fails.
 5. **Queue events** `prepare_pending` merges saved payloads with new events, drops keys in `seen.txt`, then atomically persists the pending queue before advancing PR caches.
-6. **Notify** `deliver_notifications` shows approvals alone and folds more than 4 comments on a PR into 1. Successful helper calls append their keys to `seen.txt`; failed events remain queued.
+6. **Notify** `deliver_notifications` dispatches approvals alone and delegates each comment group to `notify_comment_group`, which folds more than 4 comments on a PR into 1. Successful helper calls append their keys to `seen.txt`; failed events remain queued. Both delivery paths distinguish retryable notification failures from acknowledgement-write failures, which stop delivery.
 
 ```mermaid
 sequenceDiagram
