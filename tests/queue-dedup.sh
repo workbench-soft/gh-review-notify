@@ -27,10 +27,20 @@ cmp "$work_dir/expected.tsv" "$pending_file"
 
 # A successful delivery acknowledges just that key; the other event survives a retry.
 printf '%s\n' pending >> "$seen_file"
-save_pending
+cp "$pending_file" "$work_dir/before-replace.tsv"
+# Fail the final rename after the replacement has already been written.
+mv() { return 1; }
+if save_pending; then
+  fail 'Queue replacement unexpectedly succeeded'
+fi
+unset -f mv
+cmp "$work_dir/before-replace.tsv" "$pending_file"
 printf '%s\n' $'new\tfirst payload' > "$work_dir/expected.tsv"
+cmp "$work_dir/expected.tsv" "$pending_file.next"
+save_pending
 cmp "$work_dir/expected.tsv" "$pending_file"
+test ! -e "$pending_file.next"
 prepare_pending
 cmp "$work_dir/expected.tsv" "$work_dir/fresh.tsv"
 cmp "$work_dir/expected.tsv" "$pending_file"
-echo 'Pass: queue deduplication, persisted payload precedence and partial acknowledgement'
+echo 'Pass: queue deduplication, persisted payload precedence, atomic replacement and partial acknowledgement'
