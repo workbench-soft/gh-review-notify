@@ -1,5 +1,9 @@
 # shellcheck shell=bash disable=SC2034,SC2154,SC2329
 main() {
+  if [ "$#" -gt 1 ] || { [ "$#" -eq 1 ] && [ -z "$1" ]; }; then
+    print_usage >&2
+    exit 2
+  fi
   case "${1:-}" in
     --test)
       send_test_notification

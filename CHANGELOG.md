@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- **Command line** reject empty or combined options before polling or sending a test notification. Show usage instead of ignoring arguments.
+
 - **Notifications** explain which clicks open a review, comment or PR, and how to navigate manually with the AppleScript fallback.
 
 - Stop legacy review request migration when acknowledgement history cannot be read.
