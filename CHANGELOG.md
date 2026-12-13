@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Clarify the Homebrew and GitHub CLI setup needed before installing.
+
 - Separate event fetching from PR timestamp acknowledgement; regression checks cover transport and decode failures for all three event sources.
 
 - CI: keep the shellcheck checkout token out of later Git commands.

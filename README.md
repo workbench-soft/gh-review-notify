@@ -62,9 +62,13 @@ without a count limit so a changed PR cannot replay an older event.
 
 ## Install
 
-You need macOS and the [GitHub CLI](https://cli.github.com), logged in. The
-install fetches the files through `gh`. The poll uses macOS's system Perl for
-an OS file lock; no extra package is needed.
+You need macOS, [Homebrew](https://brew.sh), and a signed-in
+[GitHub CLI](https://cli.github.com). If `gh` was installed only for your shell,
+run `brew install gh` so the background agent can find it on its standard
+path. Use `gh auth login` before running the installer.
+
+The installer fetches the files through `gh`. The poll uses macOS's system
+Perl for its file lock.
 
 ```sh
 /bin/bash -c "$(gh api -H 'Accept: application/vnd.github.raw' repos/workbench-soft/gh-review-notify/contents/install.sh)"
