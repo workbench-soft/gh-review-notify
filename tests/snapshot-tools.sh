@@ -35,7 +35,7 @@ sed -e 's|^agent_path=.*|agent_path="$TEST_AGENT_BIN"|' \
 printf '%s\n' '"$@"' >> "$work/install-checks/install.sh"
 installer_check() {
   TEST_INSTALL_HOME="$work/installer-home" TEST_AGENT_BIN="$work/install-agent-bin" \
-    SHELL_GH_STATUS="$1" AGENT_GH_STATUS="$2" GH_REVIEW_NOTIFY_SRC= \
+    SHELL_GH_STATUS="$1" AGENT_GH_STATUS="$2" GH_REVIEW_NOTIFY_SRC='' \
     PATH="$work/install-shell-bin:$PATH" "$BASH" "$work/install-checks/install.sh" "${@:3}"
 }
 if output=$(installer_check 0 1 check_requirements 2>&1); then
