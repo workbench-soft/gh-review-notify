@@ -204,3 +204,12 @@ notification shows each one as it arrives.
 - **Change** move the legacy key persistence into a named helper. Keep the existing timeline, key format and retry paths. Distinguish an absent key (status 1) from an unreadable history (status 2 or higher).
 - **Acceptance** a failed history read returns the existing local persistence error status 2 without staging the event or altering pending data. Existing acknowledged and pending migration tests still pass.
 - **Docs** record the local error boundary in `docs/architecture.md`; update the generated single-file executable with the source module.
+
+### 2026-12-13 Clarify notification click destinations
+
+- **Why** promising an exact comment link for every notification hides the
+  difference between individual events, grouped comments and review requests.
+- **Acceptance** docs distinguish individual review/comment links from PR links
+  for grouped comments and personal requests. The AppleScript fallback has no
+  GitHub link; the person can open the named PR manually.
+- **Docs** README, feature docs, user flows and changelog. No runtime changes.
