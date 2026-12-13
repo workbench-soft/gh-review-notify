@@ -53,9 +53,10 @@ main() {
   : > "$events_file" || fail "Could not initialize the poll event file."
   touch "$updated_cache" "$requests_cache" "$pending_file" || fail "Could not initialize the poll cache files."
 
+  # The search date and API timestamp share one UTC cutoff, including at midnight.
+  since_time=$(date -u -v-"${lookback_days}"d +%Y-%m-%dT%H:%M:%SZ) || fail "Could not calculate the start of the lookback window."
+  since_date=${since_time%%T*}
   my_login=$(gh api user --jq .login) || fail "Could not read your GitHub login. Check the network, or run gh auth login."
-  since_time=$(date -u -v-"${lookback_days}"d +%Y-%m-%dT%H:%M:%SZ)
-  since_date=$(date -u -v-"${lookback_days}"d +%Y-%m-%d)
 
   # A failed search would read as "no PRs" and wipe the caches. On the first run
   # any failed call would leave events unseen, and the next run would show them.
