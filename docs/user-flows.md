@@ -32,7 +32,11 @@ flowchart TD
 1. A person approves, asks for changes or comments on a PR you take part in.
 2. Within 3 minutes the agent runs the script.
 3. A notification shows the kind, the PR, the person and the time.
-4. A click opens the comment on GitHub.
+4. With terminal-notifier, a click opens the review or comment on GitHub.
+   A personal review request opens the PR page. If the AppleScript fallback
+   shows the notification, open the named PR manually instead.
+
+An individual comment with terminal-notifier follows this path:
 
 ```mermaid
 flowchart LR
@@ -45,7 +49,10 @@ flowchart LR
 
 1. A reviewer leaves 5 or more inline comments at once.
 2. The next run shows 1 notification, "💬 N new comments", with the names.
-3. A click opens the PR.
+3. With terminal-notifier, a click opens the PR. With the AppleScript
+   fallback, open the named PR manually.
+
+With terminal-notifier:
 
 ```mermaid
 flowchart LR
