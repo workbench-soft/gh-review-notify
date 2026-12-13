@@ -18,7 +18,22 @@ fail() {
 
 gh() {
   : > "$root/api-called"
+  if [ "$scenario" = window ] &&
+    [ "${since_date:-}" = 2026-12-12 ] &&
+    [ "${since_time:-}" = 2026-12-12T23:59:59Z ]; then
+    : > "$root/window-verified"
+  fi
   return 1
+}
+
+date() {
+  [ "$scenario" != clock ] || return 1
+  # A second, date-only clock read would cross into the next day.
+  case "$*" in
+    *+%Y-%m-%dT%H:%M:%SZ) printf '%s\n' 2026-12-12T23:59:59Z ;;
+    *+%Y-%m-%d) printf '%s\n' 2026-12-13 ;;
+    *) command date "$@" ;;
+  esac
 }
 
 mktemp() {
@@ -48,7 +63,9 @@ check_failure() {
     echo "Unexpected success: $scenario" >&2
     return 1
   fi
-  if [ -e "$root/api-called" ]; then
+  if [ "$scenario" = window ]; then
+    test -e "$root/window-verified" || return 1
+  elif [ -e "$root/api-called" ]; then
     echo "GitHub called after local failure: $scenario" >&2
     return 1
   fi
@@ -66,4 +83,6 @@ check_failure seen 'Could not initialize notification history' || exit 1
 check_failure events 'Could not initialize the poll event file' || exit 1
 check_failure pending 'Could not initialize the poll cache files' || exit 1
 check_failure existing 'Could not initialize the poll cache files' || exit 1
-echo 'Pass: poll file initialization failures stop before GitHub'
+check_failure clock 'Could not calculate the start of the lookback window' || exit 1
+check_failure window 'Could not read your GitHub login' || exit 1
+echo 'Pass: poll initialization and lookback cutoff are consistent before GitHub'
