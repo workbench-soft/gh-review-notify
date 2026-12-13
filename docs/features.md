@@ -71,7 +71,8 @@ Spec: [review-notifications](../specs/review-notifications.md).
 - **`--status`** prints the agent state, the account, the last completed poll,
   its complete/partial/delivery-pending outcome, the settings, pending delivery
   count and the log path. Early failures preserve the previous completed poll;
-  an absent record is shown explicitly. Partial polls retain valid events and
+  an absent record is shown explicitly, while an empty, unreadable or non-regular
+  record shows unavailable status. Partial polls retain valid events and
   retry failed PRs; a search at GitHub's ceiling also counts as partial.
   A failed launchd query reports unavailable agent status, not an unloaded agent.
   An unreadable or non-regular history or queue file shows an unavailable count;

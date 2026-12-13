@@ -41,6 +41,22 @@ status_count() {
   fi
 }
 
+# An absent record is different from an existing record that cannot be read.
+status_poll() {
+  local value
+  if [ -f "$1" ]; then
+    if value=$(cat "$1" 2> /dev/null) && [ -n "$value" ]; then
+      printf '%s' "$value"
+    else
+      printf 'unavailable (check poll status file)'
+    fi
+  elif [ -e "$1" ] || [ -L "$1" ]; then
+    printf 'unavailable (check poll status file)'
+  else
+    printf 'not recorded yet'
+  fi
+}
+
 print_status() {
   local agent
   # launchctl list prints the PID, or "-" while the agent waits for its next run.
@@ -50,7 +66,7 @@ print_status() {
   fi
   echo "agent:    ${agent:-not loaded, run install.sh}"
   echo "account:  $(gh api user --jq .login 2> /dev/null || echo 'none, gh is offline or logged out')"
-  echo "last completed poll: $(cat "$cache_dir/last-poll.txt" 2> /dev/null || echo 'not recorded yet')"
+  echo "last completed poll: $(status_poll "$cache_dir/last-poll.txt")"
   echo "seen:     $(status_count "$seen_file") events, looking $lookback_days days back, bots=$show_bots"
   echo "pending:  $(status_count "$pending_file") events waiting for notification delivery"
   echo "log:      $log_file"

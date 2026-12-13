@@ -140,6 +140,8 @@ pending (including both conditions). A partial poll keeps valid notifications
 and retries failed PRs; reaching GitHub's search ceiling also counts as partial.
 A failed early poll leaves the previous completed record unchanged. If no record
 exists yet, status says so instead of guessing from a cache timestamp.
+An existing empty, unreadable or non-regular poll record shows unavailable
+status instead of suggesting that no poll has completed.
 If the launchd query fails, status reports that the agent state is unavailable
 instead of suggesting a reinstall; the other diagnostics still appear.
 A missing history or pending queue file counts as zero; a failed read or

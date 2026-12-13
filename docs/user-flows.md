@@ -59,6 +59,8 @@ If the shell cannot find the command, run the installed script directly:
    A failed early poll does not replace that record. A failed launchd query
    means the agent state is unknown, not that the agent needs reinstalling.
    An unavailable history or queue count means the cache file could not be read.
+   An unavailable completed-poll record means its file could not be read or was
+   empty or non-regular; it does not mean that the first poll never ran.
 2. `gh-review-notify --test` sends a test notification.
 3. A failed helper prints an error and leaves events pending. After fixing the helper, `--test` checks it again; the next successful poll retries queued events.
 4. If the helper succeeds but no banner appears, the person allows terminal-notifier in System Settings > Notifications.

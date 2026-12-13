@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- **Status** distinguish an unavailable completed-poll record from one that has never been recorded.
+
 - Clarify the Homebrew and GitHub CLI setup needed before installing.
 
 - Separate event fetching from PR timestamp acknowledgement; regression checks cover transport and decode failures for all three event sources.
