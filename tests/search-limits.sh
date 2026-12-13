@@ -16,6 +16,7 @@ events_file="$work_dir/events.tsv"
 seeding=0
 search_count=101
 search_fail=0
+search_payload=''
 touch "$requests_cache" "$events_file"
 
 # Model gh's --limit so the old 100-hit implementation fails this test.
@@ -31,6 +32,10 @@ gh() {
     shift
   done
   [ "$search_fail" = 0 ] || return 1
+  if [ -n "$search_payload" ]; then
+    printf '%s\n' "$search_payload"
+    return 0
+  fi
   [ "$limit" -le "$search_count" ] || limit=$search_count
   jq -n --argjson n "$limit" '
     [range(1; $n + 1) | {
@@ -78,4 +83,18 @@ if search_open_prs --author @me || collect_review_requests; then
   echo "Failed search reported success" >&2
   exit 1
 fi
+# Reject the whole response before callers can consume a malformed PR URL.
+search_fail=0
+for search_payload in '[{}]' '[{"url":null}]' \
+  '[{"url":"https://github.com/acme/test/issues/1"}]' \
+  '[{"url":"https://github.com/acme/test/pull/1"},{"url":"invalid"}]'; do
+  if search_open_prs --author @me > "$work_dir/results" 2> "$work_dir/log"; then
+    echo "Malformed PR URL reported success" >&2
+    exit 1
+  fi
+  test ! -s "$work_dir/results"
+done
+search_payload='[]'
+search_open_prs --author @me > "$work_dir/results"
+test "$(jq length "$work_dir/results")" = 0
 echo 'Pass: 101 unique PRs, personal request beyond 100, search ceiling and failures'

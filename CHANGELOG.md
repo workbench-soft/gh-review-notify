@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- **Poll recovery** reject malformed pull request URLs before updating notification caches.
+
 - Show an ellipsis when review or comment notification previews are shortened.
 
 - **Command line** reject empty or combined options before polling or sending a test notification. Show usage instead of ignoring arguments.
