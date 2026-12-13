@@ -2,12 +2,15 @@
 
 ## Review and comment notifications
 
-A notification shows each review and comment another person leaves on your
-open PRs. It appears in macOS Notification Center within 3 minutes.
+A notification shows each review and comment another person leaves on the open
+PRs you take part in. The agent checks GitHub every 3 minutes by default.
+Set `GH_REVIEW_NOTIFY_INTERVAL` at install time to change the interval.
 
 - **Where** Notification Center. A click opens the comment.
-- **Limits** github.com only. Open PRs updated in the last 3 days, the newest 1,000 per
-  search. The log warns at the search limit.
+- **Limits** github.com only. By default, the agent searches for open PRs with
+  updates in the last 3 days and reads the newest 1,000 per search. Set
+  `GH_REVIEW_NOTIFY_DAYS` at install time to change the lookback. The log warns
+  when a search reaches its limit.
 - **History** acknowledged events stay recorded, even after more than 3,000
   later events, so changed PRs do not replay them.
 
@@ -19,7 +22,9 @@ A notification shows when someone asks you by name to review a PR, including
 a later request for the same PR.
 
 - **Where** Notification Center, with the 👀 badge.
-- **Limits** a request sent to one of your teams stays silent. The search reads up to 1,000 PRs and logs possible truncation at that limit.
+- **Limits** a request sent to one of your teams stays silent. The agent searches
+  open review requests regardless of when the PR was last updated. This search
+  also reads up to 1,000 PRs and logs possible truncation at that limit.
 
 Spec: [review-notifications](../specs/review-notifications.md).
 
