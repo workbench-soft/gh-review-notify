@@ -1,7 +1,8 @@
 # gh-review-notify
 
 Your Mac pops a notification when a person reviews or comments on your pull
-request. A click on it opens that comment.
+request. With terminal-notifier, a click opens the relevant comment or pull
+request.
 
 ## Why it exists
 
@@ -37,7 +38,11 @@ LGTM
   requested, 📝 review, 💬 comment.
 - **Subtitle** names the person, whose pull request it is, and the time in your
   timezone. An event from before today shows the date too: `Sep 15, 18:04`.
-- **Click** opens that exact comment, such as `.../pull/42#discussion_r123`.
+- **Click** opens an individual review or comment, such as
+  `.../pull/42#discussion_r123`. A review request or a grouped comment
+  notification opens the PR page instead. If terminal-notifier is missing,
+  the macOS AppleScript fallback can show a notification but does not attach
+  a GitHub link; open the named PR in GitHub manually.
 
 ## What it leaves out
 
@@ -50,8 +55,7 @@ LGTM
 
 ## Bursts and the first run
 
-A reviewer who leaves 10 inline comments at once gives you 1 notification.
-Past 4 new comments on one PR they fold into "💬 7 new comments ·
+Five or more new comments on one PR in a poll fold into "💬 7 new comments ·
 api-users#570", with the names below. An approval or a change request comes on
 its own, so a pile of comments can't hide it.
 

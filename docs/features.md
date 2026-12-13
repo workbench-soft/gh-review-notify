@@ -6,7 +6,9 @@ A notification shows each review and comment another person leaves on the open
 PRs you take part in. The agent checks GitHub every 3 minutes by default.
 Set `GH_REVIEW_NOTIFY_INTERVAL` at install time to change the interval.
 
-- **Where** Notification Center. A click opens the comment.
+- **Where** Notification Center. With terminal-notifier, a click opens the
+  individual review or comment. The AppleScript fallback shows a notification
+  without a GitHub link; open the named PR manually.
 - **Limits** github.com only. By default, the agent searches for open PRs with
   updates in the last 3 days and reads the newest 1,000 per search. Set
   `GH_REVIEW_NOTIFY_DAYS` at install time to change the lookback. The log warns
@@ -21,7 +23,8 @@ Spec: [review-notifications](../specs/review-notifications.md).
 A notification shows when someone asks you by name to review a PR, including
 a later request for the same PR.
 
-- **Where** Notification Center, with the 👀 badge.
+- **Where** Notification Center, with the 👀 badge. With terminal-notifier,
+  a click opens the PR page.
 - **Limits** a request sent to one of your teams stays silent. The agent searches
   open review requests regardless of when the PR was last updated. This search
   also reads up to 1,000 PRs and logs possible truncation at that limit.
@@ -33,7 +36,7 @@ Spec: [review-notifications](../specs/review-notifications.md).
 More than 4 new comments on one PR in a run come as 1 notification with the
 count and the names. Approvals and change requests still come one by one.
 
-- **Where** Notification Center. A click opens the PR.
+- **Where** Notification Center. With terminal-notifier, a click opens the PR.
 
 Spec: [review-notifications](../specs/review-notifications.md).
 

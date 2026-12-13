@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- **Notifications** explain which clicks open a review, comment or PR, and how to navigate manually with the AppleScript fallback.
+
 - Stop legacy review request migration when acknowledgement history cannot be read.
 
 - **Settings** document preserving custom settings during updates and distinguish manual status from installed agent settings.
