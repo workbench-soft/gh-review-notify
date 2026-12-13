@@ -1,13 +1,16 @@
 #!/bin/bash
 # Exercise the real notification row formatter without sending notifications.
 set -euo pipefail
-source "$tests/../src/50-events.sh"
-work_dir="$work/preview-text"
-mkdir "$work_dir"
-my_login=me
-since_time=2026-12-12T00:00:00Z
-pr_ref=repo#1
-show_bots=0
+# shellcheck source=src/50-events.sh
+source "$(dirname "$0")/../src/50-events.sh"
+work_dir=$(mktemp -d)
+trap 'rm -rf "$work_dir"' EXIT
+# The sourced formatter consumes these fixture variables.
+export work_dir
+export my_login=me
+export since_time=2026-12-12T00:00:00Z
+export pr_ref=repo#1
+export show_bots=0
 jq -n '
   def review($body; $state): {
     html_url:"https://github.com/example/repo/pull/1#review",
