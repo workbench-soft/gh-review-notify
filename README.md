@@ -158,6 +158,8 @@ Status reports the agent, account and last completed poll. Its lookback and
 bot values come from the current command's environment (or defaults), not
 from the saved agent plist. Inspect the plist above for the installed settings.
 The test checks the macOS side only.
+Omit arguments to poll once. An empty argument or multiple options prints
+usage and exits without polling or sending a test notification.
 
 The last completed poll in `--status` is marked complete, partial, or delivery
 pending (including both conditions). A partial poll keeps valid notifications

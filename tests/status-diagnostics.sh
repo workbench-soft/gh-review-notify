@@ -6,6 +6,20 @@ record="$XDG_CACHE_HOME/gh-review-notify/last-poll.txt"
 
 # A missing cache file has zero events; an invalid path has an unknown count.
 rm -rf "$XDG_CACHE_HOME"
+check_invalid_arguments() {
+  run seed "$@"
+  check test "$result" = 2
+  check grep -q '^Usage:' "$work/output"
+  check test ! -s "$GH_CALLS"
+  check test ! -s "$NOTIFICATIONS"
+  check test ! -e "$XDG_CACHE_HOME"
+}
+check_invalid_arguments --status --test
+check_invalid_arguments --test --status
+check_invalid_arguments --help --test
+check_invalid_arguments ""
+check_invalid_arguments "" --test
+
 run seed --status
 check grep -qx 'seen:     0 events, looking 3 days back, bots=0' "$work/output"
 check grep -qx 'pending:  0 events waiting for notification delivery' "$work/output"

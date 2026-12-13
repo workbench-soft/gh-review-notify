@@ -20,6 +20,10 @@ lock_dir="$cache_dir/lock"
 log_file="$HOME/Library/Logs/gh-review-notify.log"
 
 main() {
+  if [ "$#" -gt 1 ] || { [ "$#" -eq 1 ] && [ -z "$1" ]; }; then
+    print_usage >&2
+    exit 2
+  fi
   case "${1:-}" in
     --test)
       send_test_notification
