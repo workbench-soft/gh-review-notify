@@ -65,3 +65,11 @@ Fixture tests never contact GitHub or send a real desktop notification.
   alone still permits delivery of independent events. Cover individual and
   folded notifications in regression tests.
 - **Docs** README, feature docs and changelog.
+
+### 2026-12-13 Verify atomic queue replacement failure
+
+- **Why** the final rename may fail after the replacement file is written.
+- **Acceptance** a failed rename returns failure and leaves the original pending
+  queue unchanged. A retry replaces it with the unacknowledged rows and removes
+  the temporary replacement file.
+- **Docs** changelog; no user-visible behavior change.
