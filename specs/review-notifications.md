@@ -187,3 +187,13 @@ notification shows each one as it arrives.
   unreadable or non-regular record reports unavailable. Failed reads discard
   partial output and preserve the other status diagnostics.
 - **Docs** README, feature docs, user flows and changelog.
+
+### 2026-12-13 Preserve custom settings during updates
+
+- **Why** the installer rewrites the agent plist from its current environment;
+  separate setting examples can unintentionally reset earlier custom values.
+  Manual status also reads its own environment rather than the saved plist.
+- **Acceptance** the update instructions show how to inspect saved settings,
+  pass all desired non-default values together and verify the resulting plist.
+  Status documentation distinguishes command values from agent settings.
+- **Docs** README, feature docs, user flows and changelog. No runtime changes.
