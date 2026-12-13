@@ -44,7 +44,7 @@ fail() {
   echo "$1" >&2
   exit 1
 }
-if (main) > "$root/error" 2>&1; then
+if (set --; main "$@") > "$root/error" 2>&1; then
   echo 'Poll succeeded despite lock setup failure' >&2
   exit 1
 fi

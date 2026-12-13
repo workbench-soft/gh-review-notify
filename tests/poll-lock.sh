@@ -71,7 +71,8 @@ if (
     echo "$1" >&2
     exit 1
   }
-  main
+  set --
+  main "$@"
 ) > "$root/error" 2>&1; then
   echo 'Poll succeeded despite failed workspace allocation' >&2
   exit 1
