@@ -213,3 +213,9 @@ notification shows each one as it arrives.
   for grouped comments and personal requests. The AppleScript fallback has no
   GitHub link; the person can open the named PR manually.
 - **Docs** README, feature docs, user flows and changelog. No runtime changes.
+
+### 2026-12-13 Indicate shortened notification previews
+
+- **Why** a preview previously ended abruptly at its character limit, making partial text appear complete.
+- **Acceptance** normalize line breaks before applying the existing 150-character review/comment or 120-character inline-comment body limit. Preserve complete text at or below the limit; use a single ellipsis within the limit when shortened. Preserve the inline file prefix and notification links. Apply the review limit to fallback PR titles too.
+- **Docs** README, feature docs and changelog. The system notification layout remains controlled by macOS.
