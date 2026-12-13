@@ -197,3 +197,10 @@ notification shows each one as it arrives.
   pass all desired non-default values together and verify the resulting plist.
   Status documentation distinguishes command values from agent settings.
 - **Docs** README, feature docs, user flows and changelog. No runtime changes.
+
+### 2026-12-13 Separate legacy request acknowledgement migration
+
+- **Why** the timeline decoder also changes the acknowledgement files. A failed `grep` read is treated as a missing legacy key, so a poll can try to migrate the pending queue with an unreadable history.
+- **Change** move the legacy key persistence into a named helper. Keep the existing timeline, key format and retry paths. Distinguish an absent key (status 1) from an unreadable history (status 2 or higher).
+- **Acceptance** a failed history read returns the existing local persistence error status 2 without staging the event or altering pending data. Existing acknowledged and pending migration tests still pass.
+- **Docs** record the local error boundary in `docs/architecture.md`; update the generated single-file executable with the source module.
