@@ -313,7 +313,6 @@ collect_review_requests() {
   return 0
 }
 
-# Keep the migration timestamp through a failed lookup; legacy rows have no format marker.
 keep_legacy_request_scope() {
   if [ "$3" = personal ] && [ "$4" != timeline-v2 ]; then
     printf '%s\t%s\t%s\n' "$1" "$2" "$3" >> "$work_dir/request-scopes.tsv" || return 1
@@ -336,17 +335,22 @@ collect_request_event() { # url, escaped title, PR author, previous timestamp, p
   key="$1#review-requested-$id"
   legacy="$1#review-requested"
   if [ "$5" = personal ] && [ "$6" != timeline-v2 ] && [[ "$when" < "$4" || "$when" = "$4" ]]; then
-    if grep -qxF "$legacy" "$seen_file"; then
-      printf '%s\n' "$key" >> "$seen_file" || return 2
-    else
-      # Preserve an undelivered legacy payload, but give it the new identity.
-      awk -F'\t' -v OFS='\t' -v old="$legacy" -v new="$key" \
-        '$1 == old { $1 = new } { print }' "$pending_file" > "$pending_file.migrate" &&
-        mv "$pending_file.migrate" "$pending_file" || return 2
-    fi
+    migrate_legacy_request_key "$legacy" "$key" || return 2
   fi
   printf '%s\trequest\t%s\t%s\t%s\t%s\t%s\n' \
     "$key" "$when" "${actor:-$3}" "$pr_ref" "$3" "$2" >> "$events_file" || return 2
+}
+
+# A missing legacy key can be migrated; an unreadable history stops the poll.
+migrate_legacy_request_key() {
+  if grep -qxF "$1" "$seen_file"; then
+    printf '%s\n' "$2" >> "$seen_file" || return 2
+  else
+    [ "$?" = 1 ] || return 2
+    awk -F'\t' -v OFS='\t' -v old="$1" -v new="$2" \
+      '$1 == old { $1 = new } { print }' "$pending_file" > "$pending_file.migrate" &&
+      mv "$pending_file.migrate" "$pending_file" || return 2
+  fi
 }
 
 request_scope() { # PR url; prints personal or team

@@ -82,4 +82,14 @@ fixture_scope=personal
 collect_review_requests
 grep -qF "$fixture_url#review-requested-42" "$events_file"
 grep -qF timeline-v2 "$work_dir/request-scopes.tsv"
+# An unreadable history is a local persistence error, not a missing legacy key.
+builtin printf '%s\t%s\tpersonal\n' "$fixture_url" "$fixture_updated" > "$requests_cache"
+builtin printf '%s\trequest\t%s\tother\trepo#1\tother\ttitle\n' "$fixture_url#review-requested" "$fixture_updated" > "$pending_file"
+cp "$pending_file" "$work_dir/pending-before.tsv"
+seen_file="$work_dir/missing-history"
+: > "$events_file"
+expect_failure
+test ! -s "$events_file"
+cmp "$pending_file" "$work_dir/pending-before.tsv"
+test ! -e "$pending_file.migrate"
 echo 'Pass: review request staging failures stop the poll'

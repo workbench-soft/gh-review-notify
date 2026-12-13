@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Stop legacy review request migration when acknowledgement history cannot be read.
+
 - **Settings** document preserving custom settings during updates and distinguish manual status from installed agent settings.
 
 - **Status** distinguish an unavailable completed-poll record from one that has never been recorded.

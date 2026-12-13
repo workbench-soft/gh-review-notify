@@ -82,6 +82,8 @@ the PR URL plus `#review-requested-` and the GitHub timeline event ID.
 A legacy `personal` cache entry retains its old timestamp until migration succeeds.
 An acknowledged legacy key covers an event at or before that timestamp; newer
 requests use the new key. If the old cache is missing, the event is not suppressed.
+`migrate_legacy_request_key` separates local persistence from timeline decoding.
+An unreadable acknowledgement history stops the poll before the pending queue changes.
 
 ## Outside services
 
