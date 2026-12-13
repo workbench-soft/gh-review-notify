@@ -72,8 +72,8 @@ You need macOS, [Homebrew](https://brew.sh), and a signed-in
 run `brew install gh` so the background agent can find it on its standard
 path. Use `gh auth login` before running the installer.
 
-The installer fetches the files through `gh`. The poll uses macOS's system
-Perl for its file lock.
+The installer checks the login and fetches files through the `gh` found on
+the background agent's path. The poll uses macOS's system Perl for its file lock.
 
 ```sh
 /bin/bash -c "$(gh api -H 'Accept: application/vnd.github.raw' repos/workbench-soft/gh-review-notify/contents/install.sh)"

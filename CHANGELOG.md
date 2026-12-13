@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- **Installer** check authentication and download with the GitHub CLI on the background agent's path, even when the shell finds another copy.
+
 - **Queue recovery** cover a failed atomic replacement and verify the original pending queue survives until a successful retry.
 
 - **Poll recovery** reject malformed pull request URLs before updating notification caches.

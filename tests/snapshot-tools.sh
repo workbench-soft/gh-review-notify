@@ -18,6 +18,35 @@ for setting in GH_REVIEW_NOTIFY_INTERVAL=3m GH_REVIEW_NOTIFY_DAYS=0 GH_REVIEW_NO
   env -i TEST_INSTALL_HOME="$work/home" PATH=/nonexistent "$setting" "$BASH" "$work/install.sh" || echo "exit $?"
 done
 
+# An authenticated shell gh must not hide an unauthenticated background gh.
+mkdir "$work/install-shell-bin" "$work/install-agent-bin" "$work/install-checks"
+printf '%s\n' '#!/bin/bash' 'echo Darwin' > "$work/install-shell-bin/uname"
+printf '%s\n' '#!/bin/bash' 'exit 0' > "$work/install-shell-bin/brew"
+# shellcheck disable=SC2016
+printf '%s\n' '#!/bin/bash' 'case "$1" in auth) exit "$SHELL_GH_STATUS";; api) printf "%s\n" "#!/bin/bash" "# shell download";; *) exit 2;; esac' > "$work/install-shell-bin/gh"
+# shellcheck disable=SC2016
+printf '%s\n' '#!/bin/bash' 'case "$1" in auth) exit "$AGENT_GH_STATUS";; api) printf "%s\n" "#!/bin/bash" "# agent download";; *) exit 2;; esac' > "$work/install-agent-bin/gh"
+chmod +x "$work/install-shell-bin/"* "$work/install-agent-bin/"*
+# Run just the installer functions without touching launchd or the real home.
+# shellcheck disable=SC2016
+sed -e 's|^agent_path=.*|agent_path="$TEST_AGENT_BIN"|' \
+  -e '/^check_settings$/,$d' "$work/install.sh" > "$work/install-checks/install.sh"
+# shellcheck disable=SC2016
+printf '%s\n' '"$@"' >> "$work/install-checks/install.sh"
+installer_check() {
+  TEST_INSTALL_HOME="$work/installer-home" TEST_AGENT_BIN="$work/install-agent-bin" \
+    SHELL_GH_STATUS="$1" AGENT_GH_STATUS="$2" GH_REVIEW_NOTIFY_SRC= \
+    PATH="$work/install-shell-bin:$PATH" "$BASH" "$work/install-checks/install.sh" "${@:3}"
+}
+if output=$(installer_check 0 1 check_requirements 2>&1); then
+  echo "Installer accepted the shell login instead of the agent login" >&2
+  exit 1
+fi
+[ "$output" = "Log in first: gh auth login" ]
+installer_check 1 0 check_requirements
+installer_check 1 0 copy_script
+grep -qx '# agent download' "$work/installer-home/.local/bin/gh-review-notify"
+
 # The release scripts read the tags and commits of a scratch repo with fixed
 # dates, so the short hashes stay the same. The date stub sets the day.
 export GIT_CONFIG_GLOBAL=/dev/null GIT_CONFIG_NOSYSTEM=1 GIT_AUTHOR_NAME=test GIT_AUTHOR_EMAIL=test@example.com
