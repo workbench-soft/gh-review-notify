@@ -219,3 +219,12 @@ notification shows each one as it arrives.
 - **Why** a preview previously ended abruptly at its character limit, making partial text appear complete.
 - **Acceptance** normalize line breaks before applying the existing 150-character review/comment or 120-character inline-comment body limit. Preserve complete text at or below the limit; use a single ellipsis within the limit when shortened. Preserve the inline file prefix and notification links. Apply the review limit to fallback PR titles too.
 - **Docs** README, feature docs and changelog. The system notification layout remains controlled by macOS.
+
+### 2026-12-14 Use the background agent's GitHub CLI during installation
+
+- **Why** the shell can find a different GitHub CLI from the background agent.
+  Checking the shell copy can reject a working setup or accept a broken one.
+- **Acceptance** authentication and download use the same standard path as
+  the agent. A shell login cannot hide a failed agent login. An authenticated
+  agent copy works even when the shell copy fails.
+- **Docs** README and changelog.

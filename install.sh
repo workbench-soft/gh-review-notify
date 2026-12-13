@@ -37,7 +37,7 @@ whole_number() { # value
 check_requirements() {
   [ "$(uname)" = "Darwin" ] || fail "macOS only."
   on_agent_path gh || fail "Install the GitHub CLI with Homebrew first, so the agent finds it: brew install gh"
-  gh auth status > /dev/null 2>&1 || fail "Log in first: gh auth login"
+  PATH=$agent_path gh auth status > /dev/null 2>&1 || fail "Log in first: gh auth login"
   command -v brew > /dev/null || fail "Homebrew is missing: see https://brew.sh"
 }
 
@@ -76,7 +76,7 @@ copy_script() {
   elif [ -n "$source_url" ]; then
     curl -fsSL "$source_url/gh-review-notify" -o "$new_script"
   else
-    gh api -H 'Accept: application/vnd.github.raw' "repos/$github_repo/contents/gh-review-notify" > "$new_script"
+    PATH=$agent_path gh api -H 'Accept: application/vnd.github.raw' "repos/$github_repo/contents/gh-review-notify" > "$new_script"
   fi
   head -n 1 "$new_script" | grep -qx '#!/bin/bash' || fail "The download of gh-review-notify is not the script. Try again."
   chmod +x "$new_script"
