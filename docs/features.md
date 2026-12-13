@@ -80,6 +80,7 @@ Spec: [review-notifications](../specs/review-notifications.md).
   record shows unavailable status. Partial polls retain valid events and
   retry failed PRs; a search at GitHub's ceiling also counts as partial.
   A failed launchd query reports unavailable agent status, not an unloaded agent.
+  A failed or empty GitHub account lookup reports no account, without partial output.
   An unreadable or non-regular history or queue file shows an unavailable count;
   a missing file counts as zero.
   Lookback and bot values describe the current command, not the installed agent.

@@ -62,4 +62,26 @@ run seed --status
 check grep -qx 'seen:     unavailable events, looking 3 days back, bots=0' "$work/output"
 check grep -qx 'pending:  unavailable events waiting for notification delivery' "$work/output"
 check test "$result" = 0
+# Failed GitHub output cannot be mistaken for the current account.
+cat > "$STUBS/gh" << 'STUB'
+#!/bin/bash
+case "${ACCOUNT_MODE:-ok}" in
+  partial) printf 'stale-login\n'; exit 1 ;;
+  empty) exit 0 ;;
+  *) printf 'actual-login\n' ;;
+esac
+STUB
+chmod +x "$STUBS/gh"
+ACCOUNT_MODE=partial run seed --status
+check grep -qx 'account:  none, gh is offline or logged out' "$work/output"
+check test "$(grep -c '^account:' "$work/output")" = 1
+check test "$result" = 0
+ACCOUNT_MODE=empty run seed --status
+check grep -qx 'account:  none, gh is offline or logged out' "$work/output"
+check test "$result" = 0
+run seed --status
+check grep -qx 'account:  actual-login' "$work/output"
+check test "$result" = 0
+cp "$BASE_STUBS/gh" "$STUBS/gh"
+
 echo 'Pass: missing and unreadable poll status data'

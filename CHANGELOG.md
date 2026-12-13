@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- **Status** discard incomplete or empty GitHub account lookups rather than reporting an unconfirmed login.
+
 - **Installer** check authentication and download with the GitHub CLI on the background agent's path, even when the shell finds another copy.
 
 - **Queue recovery** cover a failed atomic replacement and verify the original pending queue survives until a successful retry.

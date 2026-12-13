@@ -165,14 +165,17 @@ status_poll() {
 }
 
 print_status() {
-  local agent
+  local agent login
   # launchctl list prints the PID, or "-" while the agent waits for its next run.
   if ! agent=$(launchctl list 2> /dev/null | awk '$3 == "io.github.gh-review-notify" {
     print ($1 == "-" ? "loaded, waiting for the next run" : "running now") ", last exit code " $2 }'); then
     agent="status unavailable (launchctl query failed)"
   fi
   echo "agent:    ${agent:-not loaded, run install.sh}"
-  echo "account:  $(gh api user --jq .login 2> /dev/null || echo 'none, gh is offline or logged out')"
+  if ! login=$(gh api user --jq .login 2> /dev/null) || [ -z "$login" ]; then
+    login="none, gh is offline or logged out"
+  fi
+  echo "account:  $login"
   echo "last completed poll: $(status_poll "$cache_dir/last-poll.txt")"
   echo "seen:     $(status_count "$seen_file") events, looking $lookback_days days back, bots=$show_bots"
   echo "pending:  $(status_count "$pending_file") events waiting for notification delivery"
