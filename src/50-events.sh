@@ -2,12 +2,21 @@
 # Reads the reviews and comments of each PR whose updatedAt moved since the last run.
 # A seed reads them all, since a PR it skips would pop up its past events later.
 collect_pr_events() {
-  local url title updated pr_author
+  local status url title updated pr_author
   sort -t$'\t' -k1,1 -u "$work_dir/involved.tsv" "$work_dir/asked-me.tsv" > "$work_dir/watched.tsv" || return 1
 
+  # Classify the whole poll in one cache scan. The first row wins if a URL is repeated.
+  awk -F'\t' -v seeding="$seeding" '
+    FILENAME == ARGV[1] {
+      if (!($1 in cached)) cached[$1] = $2
+      next
+    }
+    { print (seeding == 0 && ($1 in cached) && cached[$1] == $3 ? "cached" : "changed") "\t" $0 }
+  ' "$updated_cache" "$work_dir/watched.tsv" > "$work_dir/classified.tsv" || return 1
+
   : > "$work_dir/next-updated.tsv" || return 1
-  while IFS=$'\t' read -r url title updated pr_author; do
-    if [ "$seeding" = 0 ] && [ "$(cached_value "$updated_cache" "$url" 2)" = "$updated" ]; then
+  while IFS=$'\t' read -r status url title updated pr_author; do
+    if [ "$status" = cached ]; then
       printf '%s\t%s\n' "$url" "$updated" >> "$work_dir/next-updated.tsv" || return 1
       continue
     fi
@@ -20,7 +29,7 @@ collect_pr_events() {
       [ "$seeding" = 0 ] || return 1
       poll_partial=1
     fi
-  done < "$work_dir/watched.tsv" || return 1
+  done < "$work_dir/classified.tsv" || return 1
   return 0
 }
 
