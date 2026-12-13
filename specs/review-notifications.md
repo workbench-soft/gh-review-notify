@@ -178,3 +178,12 @@ notification shows each one as it arrives.
 - **Why** each search hit reads three fields from the same local cache in three separate `awk` processes.
 - **Changes** read the timestamp, scope and format together in one lookup. Keep the first matching row, including legacy rows without the format field; leave the cache format and notification rules unchanged.
 - **Acceptance** the two-hit fixture performs two cache lookups instead of six. Repeated requests, failed lookups and legacy migration retain their existing behavior.
+
+### 2026-12-13 Distinguish unavailable completed-poll records
+
+- **Why** an existing but unreadable poll record looks like a first run, and a
+  failed read may expose partial output as if it were a valid result.
+- **Acceptance** a missing record reports not recorded yet; an empty,
+  unreadable or non-regular record reports unavailable. Failed reads discard
+  partial output and preserve the other status diagnostics.
+- **Docs** README, feature docs, user flows and changelog.
