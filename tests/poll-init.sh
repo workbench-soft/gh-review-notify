@@ -59,7 +59,7 @@ check_failure() {
       pending_file="$cache_dir/missing/pending.tsv"
       ;;
   esac
-  if (main "") > "$root/error" 2>&1; then
+  if (main) > "$root/error" 2>&1; then
     echo "Unexpected success: $scenario" >&2
     return 1
   fi
