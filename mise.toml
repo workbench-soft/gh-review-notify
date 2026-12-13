@@ -32,6 +32,7 @@ run = [
   "bash tests/poll-init.sh",
   "bash tests/poll-status.sh",
   "bash tests/event-parse-retry.sh",
+  "bash tests/poll-cache-scan.sh",
   "bash tests/cache-setup.sh",
   "bash tests/review-requests.sh",
   "bash tests/request-staging.sh",

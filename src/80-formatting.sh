@@ -57,7 +57,3 @@ parse_pr_url() { # PR url
   pr_number=${path##*/}
   pr_ref="${pr_repo#*/}#$pr_number"
 }
-
-cached_value() { # file, url, column
-  awk -F'\t' -v u="$2" -v c="$3" '$1 == u { print $c; exit }' "$1"
-}

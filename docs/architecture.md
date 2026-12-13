@@ -36,7 +36,8 @@ flowchart LR
    an unchanged PR reuses its cached lookup. Each hit reads its cached timestamp,
    scope and format in one pass, including legacy rows without a format.
 4. **Read events** `collect_pr_events` reads reviews and comments of each PR
-   whose `updatedAt` moved, or every PR on a seed. A conversation comment
+   whose `updatedAt` moved, or every PR on a seed. The poll classifies all
+   watched PRs in one timestamp-cache scan. A conversation comment
    counts when it was written in the last 3 days, whatever its last edit.
    `fetch_pr_event_rows` gathers and decodes all three event sources, while the
    caller alone decides whether to save the PR timestamp. A failed transport or
