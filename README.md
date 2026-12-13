@@ -114,6 +114,24 @@ Each search reads up to 1,000 PRs, newest updated first. At that limit, the log
 warns that results may be incomplete.
 
 Run the install again to update. A failed download keeps the script you have.
+Each install rewrites the agent settings: omitted values return to their
+defaults. Before updating an existing custom setup, inspect the saved values:
+
+```sh
+plutil -p "$HOME/Library/LaunchAgents/io.github.gh-review-notify.plist"
+```
+
+Look for `StartInterval` (seconds), `GH_REVIEW_NOTIFY_DAYS` and
+`GH_REVIEW_NOTIFY_BOTS`. Pass all non-default values together when updating.
+For example, to keep a 60-second interval, a 7-day lookback and bot comments:
+
+```sh
+GH_REVIEW_NOTIFY_INTERVAL=60 GH_REVIEW_NOTIFY_DAYS=7 GH_REVIEW_NOTIFY_BOTS=1 \
+  /bin/bash -c "$(gh api -H 'Accept: application/vnd.github.raw' repos/workbench-soft/gh-review-notify/contents/install.sh)"
+```
+
+Use your own saved values rather than the example values. After installation,
+inspect the same plist again to confirm the settings written by the installer.
 
 ## Uninstall
 
@@ -132,7 +150,9 @@ Run these commands even if the install folder is missing from your `PATH`:
 tail ~/Library/Logs/gh-review-notify.log
 ```
 
-Status reports the agent, account, last completed poll and settings.
+Status reports the agent, account and last completed poll. Its lookback and
+bot values come from the current command's environment (or defaults), not
+from the saved agent plist. Inspect the plist above for the installed settings.
 The test checks the macOS side only.
 
 The last completed poll in `--status` is marked complete, partial, or delivery

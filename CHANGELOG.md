@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- **Settings** document preserving custom settings during updates and distinguish manual status from installed agent settings.
+
 - **Status** distinguish an unavailable completed-poll record from one that has never been recorded.
 
 - Clarify the Homebrew and GitHub CLI setup needed before installing.

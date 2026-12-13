@@ -18,6 +18,15 @@ flowchart TD
   agent --> test[Test notification]
 ```
 
+## Update with custom settings
+
+1. Inspect the saved launch agent plist before updating (see the README).
+2. Run the installer with all desired non-default settings in one invocation.
+   Omitted settings return to defaults.
+3. Inspect the plist again to confirm the saved interval, lookback and bot filter.
+   A manual `--status` shows the current command's lookback and bot values,
+   which can differ from those of the scheduled agent.
+
 ## A review lands
 
 1. A person approves, asks for changes or comments on a PR you take part in.
