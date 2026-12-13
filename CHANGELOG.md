@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- **Queue recovery** cover a failed atomic replacement and verify the original pending queue survives until a successful retry.
+
 - **Poll recovery** reject malformed pull request URLs before updating notification caches.
 
 - Show an ellipsis when review or comment notification previews are shortened.
