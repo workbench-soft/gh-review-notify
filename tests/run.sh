@@ -30,6 +30,9 @@ export NOTIFICATIONS="$work/notifications.txt"
 export NOW=1761739200 # 2025-10-29T12:00:00Z
 unset GH_REVIEW_NOTIFY_DAYS GH_REVIEW_NOTIFY_BOTS
 
+# shellcheck source=tests/preview-text.sh
+( source "$tests/preview-text.sh" )
+
 run() { # fixture set, arguments
   : > "$GH_CALLS"
   : > "$NOTIFICATIONS"

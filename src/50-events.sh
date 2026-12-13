@@ -53,7 +53,8 @@ pr_event_rows() { # title, PR author
   local args=(--arg me "$my_login" --arg since "$since_time" --arg pr "$pr_ref" --arg title "$1" --arg author "$2" --arg bots "$show_bots")
   # shellcheck disable=SC2016 # jq expands these, not bash.
   local by_others='def by_others: select(.user.login != $me) | select($bots == "1" or .user.type != "Bot");
-    def one_line: gsub("\r\n"; " ") | gsub("[\r\n\t]"; " ");'
+    def one_line: gsub("\r\n"; " ") | gsub("[\r\n\t]"; " ");
+    def preview_text($limit): one_line | if length > $limit then .[0:($limit - 1)] + "…" else . end;'
 
   # An empty COMMENTED review only wraps inline comments, and those come one by one below.
   jq -r "${args[@]}" "$by_others"'
@@ -69,7 +70,7 @@ pr_event_rows() { # title, PR author
         .user.login,
         $pr,
         $author,
-        (if (.body // "") == "" then $title else .body[0:150] | one_line end) ]
+        ((if (.body // "") == "" then $title else .body end) | preview_text(150)) ]
     | @tsv' "$work_dir/reviews.json" 2> /dev/null || failed=1
 
   # GitHub's since= keeps comments edited after that time, old ones too.
@@ -78,13 +79,13 @@ pr_event_rows() { # title, PR author
     .[]
     | by_others
     | select(.created_at > $since)
-    | [.html_url, "comment", .created_at, .user.login, $pr, $author, ((.body // "")[0:150] | one_line)]
+    | [.html_url, "comment", .created_at, .user.login, $pr, $author, ((.body // "") | preview_text(150))]
     | @tsv' "$work_dir/conversation.json" 2> /dev/null || failed=1
 
   jq -r "${args[@]}" "$by_others"'
     .[]
     | by_others
-    | [.html_url, "comment", .created_at, .user.login, $pr, $author, (.path // "") + ": " + ((.body // "")[0:120] | one_line)]
+    | [.html_url, "comment", .created_at, .user.login, $pr, $author, (.path // "") + ": " + ((.body // "") | preview_text(120))]
     | @tsv' "$work_dir/diff.json" 2> /dev/null || failed=1
   return "$failed"
 }

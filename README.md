@@ -38,6 +38,7 @@ LGTM
   requested, 📝 review, 💬 comment.
 - **Subtitle** names the person, whose pull request it is, and the time in your
   timezone. An event from before today shows the date too: `Sep 15, 18:04`.
+- **Preview** long review and comment text ends with an ellipsis when shortened.
 - **Click** opens an individual review or comment, such as
   `.../pull/42#discussion_r123`. A review request or a grouped comment
   notification opens the PR page instead. If terminal-notifier is missing,

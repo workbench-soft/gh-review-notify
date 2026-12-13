@@ -16,6 +16,8 @@ Set `GH_REVIEW_NOTIFY_INTERVAL` at install time to change the interval.
 - **History** acknowledged events stay recorded, even after more than 3,000
   later events, so changed PRs do not replay them.
 
+Long review and comment previews show an ellipsis when shortened; notification links still open the source.
+
 Spec: [review-notifications](../specs/review-notifications.md).
 
 ## Review requests

@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Show an ellipsis when review or comment notification previews are shortened.
+
 - **Command line** reject empty or combined options before polling or sending a test notification. Show usage instead of ignoring arguments.
 
 - **Notifications** explain which clicks open a review, comment or PR, and how to navigate manually with the AppleScript fallback.
