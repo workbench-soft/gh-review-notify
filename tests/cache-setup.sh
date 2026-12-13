@@ -33,7 +33,7 @@ check_failure() {
   updated_cache="$cache_dir/pr-updated.tsv"
   requests_cache="$cache_dir/review-requests.tsv"
   pending_file="$cache_dir/pending.tsv"
-  if (main) > "$root/error" 2>&1; then
+  if (set --; main "$@") > "$root/error" 2>&1; then
     echo 'Poll succeeded despite cache setup failure' >&2
     exit 1
   fi
