@@ -7,6 +7,7 @@ PRs you take part in. The agent checks GitHub every 3 minutes by default.
 Set `GH_REVIEW_NOTIFY_INTERVAL` at install time to change the interval.
 The installer preserves home directory paths containing XML special characters
 in the launchd property list.
+The printed test command also escapes shell metacharacters in the installed path.
 
 - **Where** Notification Center. With terminal-notifier, a click opens the
   individual review or comment. The AppleScript fallback shows a notification
