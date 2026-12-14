@@ -18,6 +18,7 @@ fail() {
 
 gh() {
   : > "$root/api-called"
+  case "$scenario" in empty-login*) return 0 ;; esac
   if [ "$scenario" = window ] &&
     [ "${since_date:-}" = 2026-12-12 ] &&
     [ "${since_time:-}" = 2026-12-12T23:59:59Z ]; then
@@ -54,6 +55,7 @@ check_failure() {
     seen) seen_file="$cache_dir/missing/seen.txt" ;;
     events) mkdir "$root/work/events.tsv" ;;
     pending) pending_file="$cache_dir/missing/pending.tsv" ;;
+    empty-login-existing) printf "%s\n" acknowledged > "$seen_file" ;;
     existing)
       printf '%s\n' acknowledged > "$seen_file"
       pending_file="$cache_dir/missing/pending.tsv"
@@ -68,6 +70,8 @@ check_failure() {
   fi
   if [ "$scenario" = window ]; then
     test -e "$root/window-verified" || return 1
+  elif [[ "$scenario" = empty-login* ]]; then
+    test -e "$root/api-called" || return 1
   elif [ -e "$root/api-called" ]; then
     echo "GitHub called after local failure: $scenario" >&2
     return 1
@@ -75,7 +79,7 @@ check_failure() {
   grep -q "$expected" "$root/error" || return 1
   test ! -e "$lock_dir" || return 1
   test ! -e "$root/work" || return 1
-  if [ "$scenario" = existing ]; then
+  if [ "$scenario" = existing ] || [ "$scenario" = empty-login-existing ]; then
     test "$(cat "$seen_file")" = acknowledged || return 1
   else
     test ! -e "$seen_file" || return 1
@@ -88,4 +92,6 @@ check_failure pending 'Could not initialize the poll cache files' || exit 1
 check_failure existing 'Could not initialize the poll cache files' || exit 1
 check_failure clock 'Could not calculate the start of the lookback window' || exit 1
 check_failure window 'Could not read your GitHub login' || exit 1
-echo 'Pass: poll initialization and lookback cutoff are consistent before GitHub'
+check_failure empty-login 'Could not read your GitHub login' || exit 1
+check_failure empty-login-existing 'Could not read your GitHub login' || exit 1
+echo 'Pass: poll initialization, account lookup and lookback cutoff are consistent'
