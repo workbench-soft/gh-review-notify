@@ -54,9 +54,9 @@ if [ "$(uname)" = Darwin ]; then
   special_home="$work/home & <review>"
   escaped_home='home &amp; &lt;review&gt;'
 fi
-[ "$(TEST_INSTALL_HOME="$special_home" "$BASH" "$work/install-checks/install.sh" xml_text '&<>')" = '&amp;&lt;&gt;' ]
+[ "$(TEST_INSTALL_HOME="$special_home" TEST_AGENT_BIN="$work/install-agent-bin" "$BASH" "$work/install-checks/install.sh" xml_text '&<>')" = '&amp;&lt;&gt;' ]
 GH_REVIEW_NOTIFY_INTERVAL=67 GH_REVIEW_NOTIFY_DAYS=8 GH_REVIEW_NOTIFY_BOTS=1 \
-  TEST_INSTALL_HOME="$special_home" "$BASH" "$work/install-checks/install.sh" write_agent_plist
+  TEST_INSTALL_HOME="$special_home" TEST_AGENT_BIN="$work/install-agent-bin" "$BASH" "$work/install-checks/install.sh" write_agent_plist
 plist="$special_home/Library/LaunchAgents/io.github.gh-review-notify.plist"
 grep -Fq "$escaped_home/.local/bin/gh-review-notify</string>" "$plist"
 grep -Fq "$escaped_home/Library/Logs/gh-review-notify.log</string>" "$plist"
