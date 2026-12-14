@@ -48,11 +48,17 @@ installer_check 1 0 copy_script
 grep -qx '# agent download' "$work/installer-home/.local/bin/gh-review-notify"
 
 # macOS permits ampersands and angle brackets in directory names.
-special_home="$work/home & <review>"
+special_home="$work/home & review"
+escaped_home='home &amp; review'
+if [ "$(uname)" = Darwin ]; then
+  special_home="$work/home & <review>"
+  escaped_home='home &amp; &lt;review&gt;'
+fi
+[ "$(TEST_INSTALL_HOME="$special_home" "$BASH" "$work/install-checks/install.sh" xml_text '&<>')" = '&amp;&lt;&gt;' ]
 TEST_INSTALL_HOME="$special_home" "$BASH" "$work/install-checks/install.sh" write_agent_plist
 plist="$special_home/Library/LaunchAgents/io.github.gh-review-notify.plist"
-grep -Fq 'home &amp; &lt;review&gt;/.local/bin/gh-review-notify</string>' "$plist"
-grep -Fq 'home &amp; &lt;review&gt;/Library/Logs/gh-review-notify.log</string>' "$plist"
+grep -Fq "$escaped_home/.local/bin/gh-review-notify</string>" "$plist"
+grep -Fq "$escaped_home/Library/Logs/gh-review-notify.log</string>" "$plist"
 # Verify the actual decoded paths with the native parser on macOS.
 if [ "$(uname)" = Darwin ]; then
   plutil -lint "$plist" > /dev/null
