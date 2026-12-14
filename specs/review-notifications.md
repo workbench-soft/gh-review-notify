@@ -244,3 +244,13 @@ notification shows each one as it arrives.
 - **Changes** escape the script and log paths as XML text before writing the property list; preserve the original filesystem paths.
 - **Acceptance** a fixture home containing `&`, `<` and `>` produces valid XML and the macOS parser recovers the exact executable and both log paths without loading an agent.
 - **Docs** README, feature docs and changelog.
+
+### 2026-12-14 Stop polling on an empty GitHub account lookup
+
+- **Why** a successful command with no login cannot establish which account owns
+  review requests or the notification history.
+- **Acceptance** an empty login stops the poll before any PR searches, cache
+  advancement or delivery. A failed first seed removes incomplete history;
+  a regular poll retains acknowledged history and releases its lock. Retry
+  on the next poll after the account lookup succeeds.
+- **Docs** feature docs and changelog.

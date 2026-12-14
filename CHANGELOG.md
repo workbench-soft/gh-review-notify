@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- **Poll recovery** stop before PR searches or cache advancement when the GitHub account lookup returns no login.
+
 - **Installer** preserve home directory paths containing ampersands and angle brackets in the launchd property list.
 
 - **Tests** cover literal quotes and backslashes in AppleScript notification strings.

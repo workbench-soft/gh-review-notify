@@ -55,6 +55,8 @@ workspace allocation releases the lock without changing caches or calling GitHub
 If the private cache directory cannot be created or protected, the poll stops
 before acquiring the lock or calling GitHub. If history, event or cache file
 initialization fails, the poll releases the lock and stops before GitHub calls.
+An empty GitHub login stops the poll before PR searches, cache advancement or
+notifications; an incomplete seed is removed and existing history is retained.
 An event decoding failure also prevents a PR timestamp from advancing. A regular
 poll retains valid events and retries the PR; a seed fails and retries.
 A failed local watched-PR list or timestamp staging write stops the poll before
