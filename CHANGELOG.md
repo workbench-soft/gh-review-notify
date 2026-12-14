@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- **Tests** cover literal quotes and backslashes in AppleScript notification strings.
+
 - **Status** discard incomplete or empty GitHub account lookups rather than reporting an unconfirmed login.
 
 - **Installer** check authentication and download with the GitHub CLI on the background agent's path, even when the shell finds another copy.
