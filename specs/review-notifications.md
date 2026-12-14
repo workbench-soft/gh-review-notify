@@ -228,3 +228,12 @@ notification shows each one as it arrives.
   the agent. A shell login cannot hide a failed agent login. An authenticated
   agent copy works even when the shell copy fails.
 - **Docs** README and changelog.
+
+### 2026-12-13 Discard incomplete account status
+
+- **Why** a failed GitHub login lookup can print partial output before exiting,
+  which makes status appear to name an account that was not confirmed.
+- **Acceptance** a successful nonempty lookup displays the account. Failed or
+  empty lookups display the existing no-account message, while the remaining
+  diagnostics stay available. Tests cover partial output, empty and valid results.
+- **Docs** README, feature docs and changelog.
