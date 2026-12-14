@@ -65,3 +65,30 @@ for kind in approved comment folded; do
   grep -q 'pull/2#event-1' "$seen_file"
 done
 echo 'Pass: acknowledgement failures stop delivery without discarding events'
+
+# Empty columns must not shift the remaining fields or acknowledge a corrupt payload.
+: > "$seen_file"
+: > "$calls"
+subtitle_for() { printf '%s|%s|%s' "$1" "$2" "$3"; }
+show_notification() { printf '%s\t%s\t%s\t%s\n' "$1" "$2" "$3" "$4" >> "$calls"; }
+{
+  printf '%s\t%s\t%s\t%s\t%s\t%s\t%s\n' \
+    'https://github.com/acme/api/pull/1#event-1' approved '2026-12-07T00:00:00Z' '' 'api#1' bob 'message'
+  printf '%s\t%s\t%s\t%s\t%s\t%s\t%s\n' \
+    'https://github.com/acme/api/pull/2#event-2' comment '2026-12-07T00:00:00Z' alice 'api#2' '' '  message  '
+  printf '%s\t%s\t%s\t%s\t%s\t%s\t%s\n' \
+    'https://github.com/acme/api/pull/3#event-3' review '2026-12-07T00:00:00Z' '' 'api#3' '' ''
+} > "$work_dir/fresh.tsv"
+notify_each "$work_dir/fresh.tsv"
+{
+  printf '%s\t%s\t%s\t%s\n' 'approved · api#1' '|bob|2026-12-07T00:00:00Z' \
+    'message' 'https://github.com/acme/api/pull/1#event-1'
+  printf '%s\t%s\t%s\t%s\n' 'comment · api#2' 'alice||2026-12-07T00:00:00Z' \
+    '  message  ' 'https://github.com/acme/api/pull/2#event-2'
+  printf '%s\t%s\t%s\t%s\n' 'review · api#3' '||2026-12-07T00:00:00Z' \
+    '' 'https://github.com/acme/api/pull/3#event-3'
+} > "$work_dir/expected-calls"
+cmp "$work_dir/expected-calls" "$calls"
+cut -f1 "$work_dir/fresh.tsv" > "$work_dir/expected"
+cmp "$work_dir/expected" "$seen_file"
+echo 'Pass: empty notification fields preserve title, subtitle, message and acknowledgement'

@@ -45,8 +45,21 @@ notify_comment_group() { # count, PR url
 
 # Return 2 on acknowledgement failure so the caller stops all delivery.
 notify_each() {
-  local key kind when actor pr pr_author text failed=0
-  while IFS=$'\t' read -r key kind when actor pr pr_author text; do
+  local row key kind when actor pr pr_author text failed=0
+  # Bash read collapses adjacent IFS whitespace. Split each tab explicitly.
+  while IFS= read -r row; do
+    key=${row%%$'\t'*}
+    row=${row#*$'\t'}
+    kind=${row%%$'\t'*}
+    row=${row#*$'\t'}
+    when=${row%%$'\t'*}
+    row=${row#*$'\t'}
+    actor=${row%%$'\t'*}
+    row=${row#*$'\t'}
+    pr=${row%%$'\t'*}
+    row=${row#*$'\t'}
+    pr_author=${row%%$'\t'*}
+    text=${row#*$'\t'}
     if show_notification "$(kind_label "$kind") · $pr" \
       "$(subtitle_for "$actor" "$pr_author" "$when")" \
       "$(from_tsv "$text")" "${key%#review-requested*}"; then
