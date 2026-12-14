@@ -83,6 +83,7 @@ the background agent's path. The poll uses macOS's system Perl for its file lock
 2. The script goes into `~/.local/bin`. Stock macOS leaves that folder off
    `PATH`, and then the install prints the line to add to `~/.zshrc`.
 3. The agent loads, and it starts again at each login.
+   Home directory paths containing XML special characters are preserved in the agent settings.
 
 To read the code before you run it:
 

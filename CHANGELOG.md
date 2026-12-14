@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- **Installer** preserve home directory paths containing ampersands and angle brackets in the launchd property list.
+
 - **Tests** cover literal quotes and backslashes in AppleScript notification strings.
 
 - **Status** discard incomplete or empty GitHub account lookups rather than reporting an unconfirmed login.

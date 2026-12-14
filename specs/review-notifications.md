@@ -237,3 +237,10 @@ notification shows each one as it arrives.
   empty lookups display the existing no-account message, while the remaining
   diagnostics stay available. Tests cover partial output, empty and valid results.
 - **Docs** README, feature docs and changelog.
+
+### 2026-12-14 Preserve special characters in launchd paths
+
+- **Why** a home directory containing an ampersand or angle bracket can produce invalid XML in the generated agent property list.
+- **Changes** escape the script and log paths as XML text before writing the property list; preserve the original filesystem paths.
+- **Acceptance** a fixture home containing `&`, `<` and `>` produces valid XML and the macOS parser recovers the exact executable and both log paths without loading an agent.
+- **Docs** README, feature docs and changelog.

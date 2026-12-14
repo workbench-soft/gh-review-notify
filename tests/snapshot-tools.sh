@@ -47,6 +47,26 @@ installer_check 1 0 check_requirements
 installer_check 1 0 copy_script
 grep -qx '# agent download' "$work/installer-home/.local/bin/gh-review-notify"
 
+# macOS permits ampersands and angle brackets in directory names.
+special_home="$work/home & review"
+escaped_home='home &amp; review'
+if [ "$(uname)" = Darwin ]; then
+  special_home="$work/home & <review>"
+  escaped_home='home &amp; &lt;review&gt;'
+fi
+[ "$(TEST_INSTALL_HOME="$special_home" "$BASH" "$work/install-checks/install.sh" xml_text '&<>')" = '&amp;&lt;&gt;' ]
+TEST_INSTALL_HOME="$special_home" "$BASH" "$work/install-checks/install.sh" write_agent_plist
+plist="$special_home/Library/LaunchAgents/io.github.gh-review-notify.plist"
+grep -Fq "$escaped_home/.local/bin/gh-review-notify</string>" "$plist"
+grep -Fq "$escaped_home/Library/Logs/gh-review-notify.log</string>" "$plist"
+# Verify the actual decoded paths with the native parser on macOS.
+if [ "$(uname)" = Darwin ]; then
+  plutil -lint "$plist" > /dev/null
+  [ "$(plutil -extract ProgramArguments.0 raw -o - "$plist")" = "$special_home/.local/bin/gh-review-notify" ]
+  [ "$(plutil -extract StandardOutPath raw -o - "$plist")" = "$special_home/Library/Logs/gh-review-notify.log" ]
+  [ "$(plutil -extract StandardErrorPath raw -o - "$plist")" = "$special_home/Library/Logs/gh-review-notify.log" ]
+fi
+
 # The release scripts read the tags and commits of a scratch repo with fixed
 # dates, so the short hashes stay the same. The date stub sets the day.
 export GIT_CONFIG_GLOBAL=/dev/null GIT_CONFIG_NOSYSTEM=1 GIT_AUTHOR_NAME=test GIT_AUTHOR_EMAIL=test@example.com

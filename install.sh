@@ -83,8 +83,16 @@ copy_script() {
   mv "$new_script" "$installed_script"
 }
 
+# XML text must preserve literal filesystem paths, including ampersands.
+xml_text() {
+  printf '%s' "$1" | sed -e 's/&/\&amp;/g' -e 's/</\&lt;/g' -e 's/>/\&gt;/g'
+}
+
 # ProcessType Background lets macOS run the poll at low CPU and disk priority.
 write_agent_plist() {
+  local script_xml log_xml
+  script_xml=$(xml_text "$installed_script")
+  log_xml=$(xml_text "$log_file")
   mkdir -p "$HOME/Library/LaunchAgents"
   cat > "$agent_plist" << PLIST
 <?xml version="1.0" encoding="UTF-8"?>
@@ -95,7 +103,7 @@ write_agent_plist() {
 	<string>$agent_label</string>
 	<key>ProgramArguments</key>
 	<array>
-		<string>$installed_script</string>
+		<string>$script_xml</string>
 	</array>
 	<key>StartInterval</key>
 	<integer>$poll_seconds</integer>
@@ -111,9 +119,9 @@ write_agent_plist() {
 	<key>RunAtLoad</key>
 	<true/>
 	<key>StandardOutPath</key>
-	<string>$log_file</string>
+	<string>$log_xml</string>
 	<key>StandardErrorPath</key>
-	<string>$log_file</string>
+	<string>$log_xml</string>
 </dict>
 </plist>
 PLIST

@@ -5,6 +5,8 @@
 A notification shows each review and comment another person leaves on the open
 PRs you take part in. The agent checks GitHub every 3 minutes by default.
 Set `GH_REVIEW_NOTIFY_INTERVAL` at install time to change the interval.
+The installer preserves home directory paths containing XML special characters
+in the launchd property list.
 
 - **Where** Notification Center. With terminal-notifier, a click opens the
   individual review or comment. The AppleScript fallback shows a notification
