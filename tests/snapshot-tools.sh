@@ -55,13 +55,19 @@ if [ "$(uname)" = Darwin ]; then
   escaped_home='home &amp; &lt;review&gt;'
 fi
 [ "$(TEST_INSTALL_HOME="$special_home" "$BASH" "$work/install-checks/install.sh" xml_text '&<>')" = '&amp;&lt;&gt;' ]
-TEST_INSTALL_HOME="$special_home" "$BASH" "$work/install-checks/install.sh" write_agent_plist
+GH_REVIEW_NOTIFY_INTERVAL=67 GH_REVIEW_NOTIFY_DAYS=8 GH_REVIEW_NOTIFY_BOTS=1 \
+  TEST_INSTALL_HOME="$special_home" "$BASH" "$work/install-checks/install.sh" write_agent_plist
 plist="$special_home/Library/LaunchAgents/io.github.gh-review-notify.plist"
 grep -Fq "$escaped_home/.local/bin/gh-review-notify</string>" "$plist"
 grep -Fq "$escaped_home/Library/Logs/gh-review-notify.log</string>" "$plist"
 # Verify the actual decoded paths with the native parser on macOS.
 if [ "$(uname)" = Darwin ]; then
   plutil -lint "$plist" > /dev/null
+  [ "$(plutil -extract StartInterval raw -o - "$plist")" = 67 ]
+  [ "$(plutil -extract ProcessType raw -o - "$plist")" = Background ]
+  [ "$(plutil -extract RunAtLoad raw -o - "$plist")" = true ]
+  [ "$(plutil -extract EnvironmentVariables.GH_REVIEW_NOTIFY_DAYS raw -o - "$plist")" = 8 ]
+  [ "$(plutil -extract EnvironmentVariables.GH_REVIEW_NOTIFY_BOTS raw -o - "$plist")" = 1 ]
   [ "$(plutil -extract ProgramArguments.0 raw -o - "$plist")" = "$special_home/.local/bin/gh-review-notify" ]
   [ "$(plutil -extract StandardOutPath raw -o - "$plist")" = "$special_home/Library/Logs/gh-review-notify.log" ]
   [ "$(plutil -extract StandardErrorPath raw -o - "$plist")" = "$special_home/Library/Logs/gh-review-notify.log" ]
