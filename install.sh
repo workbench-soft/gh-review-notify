@@ -88,43 +88,34 @@ xml_text() {
   printf '%s' "$1" | sed -e 's/&/\&amp;/g' -e 's/</\&lt;/g' -e 's/>/\&gt;/g'
 }
 
+# Emit a scalar plist entry. Escape the value, not the XML markup.
+plist_entry() { # key, type, value
+  local escaped
+  escaped=$(xml_text "$3") || return
+  printf '\t<key>%s</key>\n\t<%s>%s</%s>\n' "$1" "$2" "$escaped" "$2"
+}
+
 # ProcessType Background lets macOS run the poll at low CPU and disk priority.
 write_agent_plist() {
-  local script_xml log_xml
+  local script_xml
   script_xml=$(xml_text "$installed_script")
-  log_xml=$(xml_text "$log_file")
   mkdir -p "$HOME/Library/LaunchAgents"
-  cat > "$agent_plist" << PLIST
-<?xml version="1.0" encoding="UTF-8"?>
-<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
-<plist version="1.0">
-<dict>
-	<key>Label</key>
-	<string>$agent_label</string>
-	<key>ProgramArguments</key>
-	<array>
-		<string>$script_xml</string>
-	</array>
-	<key>StartInterval</key>
-	<integer>$poll_seconds</integer>
-	<key>ProcessType</key>
-	<string>Background</string>
-	<key>EnvironmentVariables</key>
-	<dict>
-		<key>GH_REVIEW_NOTIFY_DAYS</key>
-		<string>$lookback_days</string>
-		<key>GH_REVIEW_NOTIFY_BOTS</key>
-		<string>$show_bots</string>
-	</dict>
-	<key>RunAtLoad</key>
-	<true/>
-	<key>StandardOutPath</key>
-	<string>$log_xml</string>
-	<key>StandardErrorPath</key>
-	<string>$log_xml</string>
-</dict>
-</plist>
-PLIST
+  {
+    printf '%s\n' '<?xml version="1.0" encoding="UTF-8"?>' \
+      '<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">' \
+      '<plist version="1.0">' '<dict>'
+    plist_entry Label string "$agent_label"
+    printf '\t<key>ProgramArguments</key>\n\t<array>\n\t\t<string>%s</string>\n\t</array>\n' "$script_xml"
+    plist_entry StartInterval integer "$poll_seconds"
+    plist_entry ProcessType string Background
+    printf '\t<key>EnvironmentVariables</key>\n\t<dict>\n'
+    plist_entry GH_REVIEW_NOTIFY_DAYS string "$lookback_days"
+    plist_entry GH_REVIEW_NOTIFY_BOTS string "$show_bots"
+    printf '\t</dict>\n\t<key>RunAtLoad</key>\n\t<true/>\n'
+    plist_entry StandardOutPath string "$log_file"
+    plist_entry StandardErrorPath string "$log_file"
+    printf '</dict>\n</plist>\n'
+  } > "$agent_plist"
 }
 
 load_agent() {
