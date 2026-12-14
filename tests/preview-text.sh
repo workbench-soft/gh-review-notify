@@ -34,3 +34,11 @@ pr_event_rows "$title" me | jq -R -s -e '
   ["a"*150, ("b"*149+"…"), ("t"*149+"…"), "hello world !",
     ("é"*149+"…"), ("a.kt: "+"x"*119+"…")]
 ' > /dev/null
+
+# AppleScript fallback must preserve literal quotes and backslashes.
+# shellcheck source=src/80-formatting.sh
+source "$(dirname "$0")/../src/80-formatting.sh"
+[ "$(applescript_text '')" = '""' ]
+[ "$(applescript_text 'a"b')" = '"a\"b"' ]
+[ "$(applescript_text 'a\b')" = '"a\\b"' ]
+[ "$(applescript_text 'a\"b')" = '"a\\\"b"' ]
