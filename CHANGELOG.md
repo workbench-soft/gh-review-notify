@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- **Notifications** preserve empty TSV fields so missing authors do not shift the title, byline or message.
+
 - **Installer** print a copyable test command for home paths with spaces or shell metacharacters.
 
 - **Poll recovery** stop before PR searches or cache advancement when the GitHub account lookup returns no login.

@@ -263,3 +263,9 @@ notification shows each one as it arrives.
   `--test` in Bash and macOS zsh, including home paths with spaces, ampersands,
   apostrophes and dollar signs. The bare command is unchanged when on `PATH`.
 - **Docs** README, feature docs and changelog.
+
+### 2026-12-15 Preserve empty notification fields
+
+- **Why** Bash splits adjacent tab separators as one whitespace separator, so a missing author shifts the title and preview before delivery is acknowledged.
+- **Acceptance** missing actor, missing PR author and both missing preserve each remaining column, including empty previews and leading or trailing spaces. Successful notifications still acknowledge their original event keys.
+- **Docs** changelog and generated executable.
