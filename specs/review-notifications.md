@@ -254,3 +254,12 @@ notification shows each one as it arrives.
   a regular poll retains acknowledged history and releases its lock. Retry
   on the next poll after the account lookup succeeds.
 - **Docs** feature docs and changelog.
+
+### 2026-12-14 Print a shell-safe installer test command
+
+- **Why** an installed path with spaces or shell metacharacters can split or
+  change the copyable test command when the script is not on `PATH`.
+- **Acceptance** the printed command invokes the installed script with exactly
+  `--test` in Bash and macOS zsh, including home paths with spaces, ampersands,
+  apostrophes and dollar signs. The bare command is unchanged when on `PATH`.
+- **Docs** README, feature docs and changelog.

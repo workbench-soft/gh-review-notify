@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- **Installer** print a copyable test command for home paths with spaces or shell metacharacters.
+
 - **Poll recovery** stop before PR searches or cache advancement when the GitHub account lookup returns no login.
 
 - **Installer** preserve home directory paths containing ampersands and angle brackets in the launchd property list.

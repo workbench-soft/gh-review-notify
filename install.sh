@@ -127,7 +127,7 @@ load_agent() {
 print_summary() {
   local run=gh-review-notify path_hint=""
   if [ "$(command -v gh-review-notify 2> /dev/null)" != "$installed_script" ]; then
-    run=$installed_script
+    printf -v run '%q' "$installed_script"
     path_hint="
 To run it by name, add this line to ~/.zshrc and open a new terminal:
   export PATH=\"\$HOME/.local/bin:\$PATH\""

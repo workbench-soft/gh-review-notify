@@ -22,6 +22,7 @@ run = [
 description = "Run the script against the canned GitHub answers"
 run = [
   "bash tests/run.sh",
+  "bash tests/installer-summary.sh",
   "bash tests/delivery-retry.sh",
   "bash tests/delivery-queue.sh",
   "bash tests/queue-dedup.sh",

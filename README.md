@@ -99,7 +99,9 @@ The install ends with a test notification. If it doesn't show, switch on
 "$HOME/.local/bin/gh-review-notify" --test
 ```
 
-The full path works before you add the folder to your `PATH`.
+The full path works before you add the folder to your `PATH`. The installer
+prints a shell-escaped test command when the installed script is not on `PATH`,
+so home paths containing spaces or shell metacharacters work too.
 
 ## Settings
 
