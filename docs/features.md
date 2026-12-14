@@ -91,6 +91,15 @@ Spec: [review-notifications](../specs/review-notifications.md).
 
 Spec: [review-notifications](../specs/review-notifications.md).
 
+## Uninstall
+
+The uninstall command attempts to remove the installed script, agent plist,
+cache and log. A failed file removal returns a failure status instead of
+reporting success. The command still attempts the other removals. Fix the
+reported file error and run the command again.
+
+Spec: [review-notifications](../specs/review-notifications.md).
+
 ## Releases
 
 - **What it gives** a tagged release such as `v2026.10.30.1` for each push to `main` that passes `shellcheck`. Its notes list the commits since the release before.

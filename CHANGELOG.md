@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- **Uninstall** report failure when a file cannot be removed instead of claiming success. Retry after fixing the reported error.
+
 - **Tests** cover literal quotes and backslashes in AppleScript notification strings.
 
 - **Status** discard incomplete or empty GitHub account lookups rather than reporting an unconfirmed login.

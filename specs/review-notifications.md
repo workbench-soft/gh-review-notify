@@ -237,3 +237,12 @@ notification shows each one as it arrives.
   empty lookups display the existing no-account message, while the remaining
   diagnostics stay available. Tests cover partial output, empty and valid results.
 - **Docs** README, feature docs and changelog.
+
+### 2026-12-14 Report failed uninstall file removal
+
+- **Why** a failed removal currently ends with a success message and exit code 0.
+- **Acceptance** a failed file removal returns nonzero, suppresses the success
+  message and still attempts other removals. Retrying succeeds after the file
+  error is resolved. Repeated removal of absent files stays successful.
+- **Scope** the existing best-effort agent unload behavior is unchanged.
+- **Docs** README, feature docs, user flows and changelog.
