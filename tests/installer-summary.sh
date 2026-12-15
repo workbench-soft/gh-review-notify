@@ -32,3 +32,26 @@ fi
 
 [ "$(summary_command "$home/.local/bin:/usr/bin:/bin")" = 'gh-review-notify --test' ]
 echo "Installer summary command preserves special paths."
+
+# A stale staging symlink must not redirect the installer write.
+printf '%s\n' 'keep this file' > "$work/sentinel"
+ln -s "$work/sentinel" "$script.new"
+printf '%s\n' '#!/bin/bash' '# replacement' > "$work/gh-review-notify"
+HOME="$home" "$BASH" "$work/installer-functions.sh" copy_script
+cmp "$work/gh-review-notify" "$script"
+[ "$(cat "$work/sentinel")" = 'keep this file' ]
+[ -L "$script.new" ]
+[ -x "$script" ]
+
+# Invalid input keeps the installed script and leaves no temporary file.
+cp "$script" "$work/expected-script"
+printf '%s\n' 'invalid' > "$work/gh-review-notify"
+if HOME="$home" "$BASH" "$work/installer-functions.sh" copy_script > "$work/failure.log" 2>&1; then
+  echo "Invalid installer source was accepted." >&2
+  exit 1
+fi
+cmp "$work/expected-script" "$script"
+shopt -s nullglob
+leftovers=("$script".????????)
+[ "${#leftovers[@]}" -eq 0 ]
+echo "Installer staging protects existing files and cleans up failures."
