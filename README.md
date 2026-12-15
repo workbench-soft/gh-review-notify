@@ -191,6 +191,10 @@ It works with github.com only. Enterprise hosts are out.
 
 ## Development
 
+Run `mise run e2e` to exercise the notification and recovery journeys with
+isolated fixtures. The existing `mise run test` command runs the same suite.
+No live GitHub calls or desktop notifications are sent by the tests.
+
 `tests/run.sh` runs the script against canned GitHub answers in
 `tests/fixtures`, feeds `install.sh` and the script bad settings, and runs the release scripts on a scratch repo. Stubs stand in for `gh`, the macOS `date` and
 `terminal-notifier`, so it runs on Windows too. The queue regression test checks

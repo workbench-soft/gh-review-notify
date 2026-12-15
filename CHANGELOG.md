@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- **CI** expose the isolated notification CLI suites as `mise run e2e`.
+
 - **Notifications** preserve empty TSV fields so missing authors do not shift the title, byline or message.
 
 - **Installer** print a copyable test command for home paths with spaces or shell metacharacters.

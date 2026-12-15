@@ -18,8 +18,8 @@ run = [
   "oxfmt --check",
 ]
 
-[tasks.test]
-description = "Run the script against the canned GitHub answers"
+[tasks.e2e]
+description = "Run notification and recovery journeys against isolated GitHub answers"
 run = [
   "bash tests/run.sh",
   "bash tests/installer-summary.sh",
@@ -40,6 +40,10 @@ run = [
   "bash tests/request-staging.sh",
   "bash tests/search-limits.sh",
 ]
+
+[tasks.test]
+description = "Compatibility alias for the notification E2E suite"
+run = [{ task = "e2e" }]
 
 [tasks.build]
 description = "Build the installed single-file script from its source modules"
