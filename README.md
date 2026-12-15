@@ -143,6 +143,9 @@ inspect the same plist again to confirm the settings written by the installer.
 
 ## Uninstall
 
+Uninstalling removes the local notification history, pending queue and log.
+Reinstalling starts with a fresh history. Homebrew dependencies stay installed.
+
 ```sh
 gh api -H 'Accept: application/vnd.github.raw' repos/workbench-soft/gh-review-notify/contents/uninstall.sh | bash
 ```
