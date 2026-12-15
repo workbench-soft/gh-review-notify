@@ -300,4 +300,10 @@ notification shows each one as it arrives.
   suite still targets `install.sh`; execution is pending.
 - [ ] RN-SEC-LOG-02: verify main lint, installer E2E tests and release.
   Acceptance: the release workflow publishes a revision containing the fix.
-  State: pending main Checks and release for PR #98.
+  State: Source Lines and generated bundle check passed on PR #98 merge
+  ([Checks](https://github.com/workbench-soft/gh-review-notify/actions/runs/49602619091));
+  lint failed with SC2010 on two log-mode assertions. The follow-up replaces
+  `ls | grep` with exact mode checks using BSD or GNU `stat`, retaining regular
+  file, symlink rejection and content-preservation assertions. Main lint, E2E
+  and release remain pending; the workspace specification register needs
+  reconciliation.
