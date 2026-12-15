@@ -63,12 +63,22 @@ prepare_log() (
   HOME="$home" "$BASH" "$work/installer-functions.sh" prepare_log_file
 )
 
+assert_private_log() {
+  [ -f "$log" ]
+  [ ! -L "$log" ]
+  if [ "$(uname)" = Darwin ]; then
+    [ "$(stat -f '%Lp' "$log")" = 600 ]
+  else
+    [ "$(stat -c '%a' "$log")" = 600 ]
+  fi
+}
+
 prepare_log
-LC_ALL=C ls -ld "$log" | grep -q '^-rw-------'
+assert_private_log
 printf '%s\n' 'existing log entry' > "$log"
 chmod 644 "$log"
 prepare_log
-LC_ALL=C ls -ld "$log" | grep -q '^-rw-------'
+assert_private_log
 [ "$(cat "$log")" = 'existing log entry' ]
 
 rm "$log"
