@@ -280,3 +280,21 @@ notification shows each one as it arrives.
   GitHub and desktop notification boundaries. They make no live GitHub
   requests and do not prove delivery by the installed macOS LaunchAgent.
 - **Docs** README and changelog. No notification or installer behavior changes.
+
+### 2026-12-16 Keep the standalone installer maintainable
+
+- **Why** the private log protection in PR #97 grew the handwritten installer
+  from 163 to 175 lines. The main Source Lines check failed, blocking release.
+- **Decision** maintain small installer source modules and build the same
+  standalone `install.sh` from them. Preserve the existing installation URL,
+  local and remote source selection, launchd setup and private log behavior.
+  Do not relax the source-line check or change the notification executable.
+- [ ] RN-SEC-LOG-01: split installer source by responsibility, simplify
+  single-use setup wrappers, and verify the generated installer with the
+  existing build check. Acceptance: source modules have at most 100 lines;
+  the standalone output does not exceed the pre-regression 163-line baseline;
+  the existing installer regression tests still exercise the generated file.
+  State: planned. Evidence: PR #97 and failed main check 49539728757.
+- [ ] RN-SEC-LOG-02: verify main lint, installer E2E tests and release.
+  Acceptance: the release workflow publishes a revision containing the fix.
+  State: pending implementation of RN-SEC-LOG-01.
