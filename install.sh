@@ -1,6 +1,5 @@
 #!/bin/bash
-# Installs gh-review-notify into ~/.local/bin and loads a launchd agent that runs
-# it every few minutes and again at each login.
+# Generated from installer/*.sh by scripts/build.sh; edit those modules.
 set -euo pipefail
 
 # Outside a clone the files come through gh, which the tool needs anyway.
@@ -34,34 +33,16 @@ whole_number() { # value
   [ "$1" -gt 0 ]
 }
 
-check_requirements() {
-  [ "$(uname)" = "Darwin" ] || fail "macOS only."
-  on_agent_path gh || fail "Install the GitHub CLI with Homebrew first, so the agent finds it: brew install gh"
-  PATH=$agent_path gh auth status > /dev/null 2>&1 || fail "Log in first: gh auth login"
-  command -v brew > /dev/null || fail "Homebrew is missing: see https://brew.sh"
-}
-
 # A tool from mise or ~/bin works in a shell, but the agent can't see it.
-on_agent_path() { # command name
-  (
-    PATH=$agent_path
-    command -v "$1" > /dev/null
-  )
-}
+on_agent_path() ( # command name
+  PATH=$agent_path
+  command -v "$1" > /dev/null
+)
 
 brew_install_missing() { # command name
   on_agent_path "$1" && return
   echo "Installing $1..."
   brew install "$1"
-}
-
-# macOS shows no notification from terminal-notifier until LaunchServices knows the app.
-register_notifier_app() {
-  local app
-  app="$(brew --prefix terminal-notifier 2> /dev/null)/terminal-notifier.app"
-  [ -d "$app" ] || return 0
-  /System/Library/Frameworks/CoreServices.framework/Frameworks/LaunchServices.framework/Support/lsregister -f "$app"
-  open -g "$app" --args -title "gh-review-notify" -message "Installing" > /dev/null 2>&1 || true
 }
 
 # The agent of an earlier install can start at any moment, so the new script
@@ -129,11 +110,6 @@ write_agent_plist() {
   } > "$agent_plist"
 }
 
-load_agent() {
-  launchctl bootout "gui/$(id -u)/$agent_label" 2> /dev/null || true
-  launchctl bootstrap "gui/$(id -u)" "$agent_plist"
-}
-
 # Stock macOS leaves ~/.local/bin off PATH, and then only the full path runs the script.
 print_summary() {
   local run=gh-review-notify path_hint=""
@@ -158,10 +134,18 @@ TEXT
 }
 
 check_settings
-check_requirements
+[ "$(uname)" = "Darwin" ] || fail "macOS only."
+on_agent_path gh || fail "Install the GitHub CLI with Homebrew first, so the agent finds it: brew install gh"
+PATH=$agent_path gh auth status > /dev/null 2>&1 || fail "Log in first: gh auth login"
+command -v brew > /dev/null || fail "Homebrew is missing: see https://brew.sh"
 brew_install_missing jq
 brew_install_missing terminal-notifier
-register_notifier_app
+# macOS shows no notification from terminal-notifier until LaunchServices knows the app.
+app="$(brew --prefix terminal-notifier 2> /dev/null)/terminal-notifier.app"
+if [ -d "$app" ]; then
+  /System/Library/Frameworks/CoreServices.framework/Frameworks/LaunchServices.framework/Support/lsregister -f "$app"
+  open -g "$app" --args -title "gh-review-notify" -message "Installing" > /dev/null 2>&1 || true
+fi
 prepare_log_file
 copy_script
 write_agent_plist
@@ -170,6 +154,7 @@ echo "Reading your pull requests..."
 # The agent isn't loaded yet, so the reason prints here and the log stays empty.
 "$installed_script" || fail "The first run failed. The reason is above."
 
-load_agent
+launchctl bootout "gui/$(id -u)/$agent_label" 2> /dev/null || true
+launchctl bootstrap "gui/$(id -u)" "$agent_plist"
 "$installed_script" --test
 print_summary

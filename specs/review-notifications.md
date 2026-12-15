@@ -294,7 +294,10 @@ notification shows each one as it arrives.
   existing build check. Acceptance: source modules have at most 100 lines;
   the standalone output does not exceed the pre-regression 163-line baseline;
   the existing installer regression tests still exercise the generated file.
-  State: planned. Evidence: PR #97 and failed main check 49539728757.
+  State: implemented in PR #98; main checks pending. Evidence: four source
+  modules (33, 31, 46, 49 lines), standalone output 160 lines, and
+  build check covers both generated scripts. The existing installer regression
+  suite still targets `install.sh`; execution is pending.
 - [ ] RN-SEC-LOG-02: verify main lint, installer E2E tests and release.
   Acceptance: the release workflow publishes a revision containing the fix.
-  State: pending implementation of RN-SEC-LOG-01.
+  State: pending main Checks and release for PR #98.
