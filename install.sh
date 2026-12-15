@@ -64,12 +64,12 @@ register_notifier_app() {
   open -g "$app" --args -title "gh-review-notify" -message "Installing" > /dev/null 2>&1 || true
 }
 
-# Takes the script from the clone beside this file, from GH_REVIEW_NOTIFY_SRC, or from GitHub.
 # The agent of an earlier install can start at any moment, so the new script
 # replaces the old one in a single rename, and a failed download leaves it be.
-copy_script() {
-  local clone_dir new_script="$installed_script.new"
+copy_script() (
   mkdir -p "$bin_dir"
+  new_script=$(mktemp "$installed_script.XXXXXXXX")
+  trap 'rm -f "$new_script"' EXIT
   clone_dir=$(cd "$(dirname "${BASH_SOURCE[0]:-$0}")" 2> /dev/null && pwd || echo .)
   if [ -f "$clone_dir/gh-review-notify" ]; then
     cp "$clone_dir/gh-review-notify" "$new_script"
@@ -81,7 +81,7 @@ copy_script() {
   head -n 1 "$new_script" | grep -qx '#!/bin/bash' || fail "The download of gh-review-notify is not the script. Try again."
   chmod +x "$new_script"
   mv "$new_script" "$installed_script"
-}
+)
 
 # XML text must preserve literal filesystem paths, including ampersands.
 xml_text() {
