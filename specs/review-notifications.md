@@ -269,3 +269,14 @@ notification shows each one as it arrives.
 - **Why** Bash splits adjacent tab separators as one whitespace separator, so a missing author shifts the title and preview before delivery is acknowledged.
 - **Acceptance** missing actor, missing PR author and both missing preserve each remaining column, including empty previews and leading or trailing spaces. Successful notifications still acknowledge their original event keys.
 - **Docs** changelog and generated executable.
+
+### 2026-12-15 Run notification CLI journeys in CI
+
+- **Why** expose the existing real command tests through one common E2E task.
+- **Changes** `mise run e2e` runs the existing shell suites, including the
+  snapshot comparison, delivery retry, queue recovery and poll diagnostics.
+  `mise run test` stays as an alias. CI calls the E2E task directly.
+- **Limits** the tests use temporary homes, fixed responses and stubs at the
+  GitHub and desktop notification boundaries. They make no live GitHub
+  requests and do not prove delivery by the installed macOS LaunchAgent.
+- **Docs** README and changelog. No notification or installer behavior changes.
