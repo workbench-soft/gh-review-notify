@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- **Security** create the launchd notification log with private permissions and restrict existing log files before loading the agent.
+
 - **CI** expose the isolated notification CLI suites as `mise run e2e`.
 
 - **Notifications** preserve empty TSV fields so missing authors do not shift the title, byline or message.
