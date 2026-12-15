@@ -55,3 +55,35 @@ shopt -s nullglob
 leftovers=("$script".????????)
 [ "${#leftovers[@]}" -eq 0 ]
 echo "Installer staging protects existing files and cleans up failures."
+
+# launchd must find a private log even with a permissive installer umask.
+log="$home/Library/Logs/gh-review-notify.log"
+prepare_log() (
+  umask 022
+  HOME="$home" "$BASH" "$work/installer-functions.sh" prepare_log_file
+)
+
+prepare_log
+LC_ALL=C ls -ld "$log" | grep -q '^-rw-------'
+printf '%s\n' 'existing log entry' > "$log"
+chmod 644 "$log"
+prepare_log
+LC_ALL=C ls -ld "$log" | grep -q '^-rw-------'
+[ "$(cat "$log")" = 'existing log entry' ]
+
+rm "$log"
+ln -s "$work/sentinel" "$log"
+if prepare_log > "$work/failure.log" 2>&1; then
+  echo "A symlink was accepted as a notification log." >&2
+  exit 1
+fi
+[ "$(cat "$work/sentinel")" = 'keep this file' ]
+[ -L "$log" ]
+
+rm "$log"
+mkdir "$log"
+if prepare_log > "$work/failure.log" 2>&1; then
+  echo "A directory was accepted as a notification log." >&2
+  exit 1
+fi
+echo "Installer prepares a private regular notification log."

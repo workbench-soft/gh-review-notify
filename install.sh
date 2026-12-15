@@ -95,6 +95,17 @@ plist_entry() { # key, type, value
   printf '\t<key>%s</key>\n\t<%s>%s</%s>\n' "$1" "$2" "$escaped" "$2"
 }
 
+# launchd opens stdout and stderr before the script can apply its umask.
+prepare_log_file() (
+  umask 077
+  mkdir -p "$(dirname "$log_file")"
+  if [ -L "$log_file" ] || { [ -e "$log_file" ] && [ ! -f "$log_file" ]; }; then
+    fail "The notification log must be a regular file: $log_file"
+  fi
+  touch "$log_file"
+  chmod 600 "$log_file"
+)
+
 # ProcessType Background lets macOS run the poll at low CPU and disk priority.
 write_agent_plist() {
   local script_xml
@@ -151,6 +162,7 @@ check_requirements
 brew_install_missing jq
 brew_install_missing terminal-notifier
 register_notifier_app
+prepare_log_file
 copy_script
 write_agent_plist
 
