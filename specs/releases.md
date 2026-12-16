@@ -2,20 +2,19 @@
 
 ## What it does for the person
 
-Each push to `main` that passes the `shellcheck` workflow gets a GitHub release
-in this repo, such as `v2026.10.30.1`. Its notes list the commits since the
+Each qualifying push to `main` gets a GitHub release in this repo, such as `v2026.10.30.1`. Its notes list the commits since the
 release before, so a reader sees what changed without reading the log.
 
 ## User flows
 
 1. A PR merges into `main`.
-2. `shellcheck` runs on the push and passes.
-3. Release tags the commit and publishes the notes on the Releases page.
+2. Checks reports its result independently.
+3. Release tags the current main commit and publishes the release notes.
 
 ## How it works
 
-- **`.github/workflows/release.yml`** starts on `workflow_run` when `shellcheck.yml` passes on a
-  push to `main`. One release runs at a time. A run by hand on `main` publishes only when shellcheck of the commit passed. It runs on `ubuntu-latest`. The repo is public, so GitHub runners cost 0 minutes and fork code stays off the PC.
+- **`.github/workflows/release.yml`** starts from a qualifying main push or a
+  manual run on main. It verifies the source immediately before publication.
 - **`.github/scripts/next-version.sh`** picks the tag: the date, then the
   number of the release that day.
 - **`.github/scripts/release-notes.sh`** writes the notes from the commits
@@ -24,9 +23,14 @@ release before, so a reader sees what changed without reading the log.
 ## Limits
 
 - **Notes only** the repo builds no file, so the release carries none.
-- **Failed check** a red `shellcheck` run or a PR run starts no release.
 
 ## Changes
+
+### 2026-12-17 Publish releases independently of Checks
+
+REL02 in the [workspace rollout](https://github.com/workbench-soft/workspace/blob/main/specs/release-check-independence.md)
+moves release dispatch to source pushes and verifies main again before
+publication. Existing diagnostics continue separately.
 
 ### 2026-10-30 a release after each passing check
 
