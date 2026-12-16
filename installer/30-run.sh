@@ -22,11 +22,15 @@ $path_hint
 TEXT
 }
 
+check_requirements() {
+  [ "$(uname)" = "Darwin" ] || fail "macOS only."
+  on_agent_path gh || fail "Install the GitHub CLI with Homebrew first, so the agent finds it: brew install gh"
+  PATH=$agent_path gh auth status > /dev/null 2>&1 || fail "Log in first: gh auth login"
+  command -v brew > /dev/null || fail "Homebrew is missing: see https://brew.sh"
+}
+
 check_settings
-[ "$(uname)" = "Darwin" ] || fail "macOS only."
-on_agent_path gh || fail "Install the GitHub CLI with Homebrew first, so the agent finds it: brew install gh"
-PATH=$agent_path gh auth status > /dev/null 2>&1 || fail "Log in first: gh auth login"
-command -v brew > /dev/null || fail "Homebrew is missing: see https://brew.sh"
+check_requirements
 brew_install_missing jq
 brew_install_missing terminal-notifier
 # macOS shows no notification from terminal-notifier until LaunchServices knows the app.
