@@ -224,8 +224,8 @@ bash tests/run.sh --update   # rewrites tests/expected.txt after a change you me
 git config core.hooksPath .githooks   # once per clone: lint runs before each push
 ```
 
-CI runs lint and the full test suite on a GitHub macOS runner. After those
-checks pass on `main`, the release workflow checks for changes since the last
+CI runs lint and the full test suite on a GitHub macOS runner. A main push
+starts the independent release workflow, which checks for changes since the last
 release. If the changes are limited to Markdown or docs, it skips the release.
 Otherwise, it publishes a version such as `v2026.10.30.1` with commit notes on
 the [Releases page](https://github.com/workbench-soft/gh-review-notify/releases).
