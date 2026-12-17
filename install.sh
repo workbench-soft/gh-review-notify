@@ -29,8 +29,7 @@ check_settings() {
 }
 
 whole_number() { # value
-  case "$1" in '' | *[!0-9]*) return 1 ;; esac
-  [ "$1" -gt 0 ]
+  [[ $1 =~ ^[0-9]+$ ]] && [ "$1" -gt 0 ]
 }
 
 # A tool from mise or ~/bin works in a shell, but the agent can't see it.

@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- **Checks** the number check of the installer settings takes one line, so `install.sh` is back at its earlier size.
+
 - **Security** create the launchd notification log with private permissions and restrict existing log files before loading the agent.
 
 - **CI** expose the isolated notification CLI suites as `mise run e2e`.
