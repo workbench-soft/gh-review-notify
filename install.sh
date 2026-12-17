@@ -35,7 +35,7 @@ whole_number() { # value
 # A tool from mise or ~/bin works in a shell, but the agent can't see it.
 on_agent_path() ( # command name
   PATH=$agent_path
-  command -v "$1" >/dev/null
+  command -v "$1" > /dev/null
 )
 
 brew_install_missing() { # command name
@@ -50,13 +50,13 @@ copy_script() (
   mkdir -p "$bin_dir"
   new_script=$(mktemp "$installed_script.XXXXXXXX")
   trap 'rm -f "$new_script"' EXIT
-  clone_dir=$(cd "$(dirname "${BASH_SOURCE[0]:-$0}")" 2>/dev/null && pwd || echo .)
+  clone_dir=$(cd "$(dirname "${BASH_SOURCE[0]:-$0}")" 2> /dev/null && pwd || echo .)
   if [ -f "$clone_dir/gh-review-notify" ]; then
     cp "$clone_dir/gh-review-notify" "$new_script"
   elif [ -n "$source_url" ]; then
     curl -fsSL "$source_url/gh-review-notify" -o "$new_script"
   else
-    PATH=$agent_path gh api -H 'Accept: application/vnd.github.raw' "repos/$github_repo/contents/gh-review-notify" >"$new_script"
+    PATH=$agent_path gh api -H 'Accept: application/vnd.github.raw' "repos/$github_repo/contents/gh-review-notify" > "$new_script"
   fi
   head -n 1 "$new_script" | grep -qx '#!/bin/bash' || fail "The download of gh-review-notify is not the script. Try again."
   chmod +x "$new_script"
@@ -106,19 +106,19 @@ write_agent_plist() {
     plist_entry StandardOutPath string "$log_file"
     plist_entry StandardErrorPath string "$log_file"
     printf '</dict>\n</plist>\n'
-  } >"$agent_plist"
+  } > "$agent_plist"
 }
 
 # Stock macOS leaves ~/.local/bin off PATH, and then only the full path runs the script.
 print_summary() {
   local run=gh-review-notify path_hint=""
-  if [ "$(command -v gh-review-notify 2>/dev/null)" != "$installed_script" ]; then
+  if [ "$(command -v gh-review-notify 2> /dev/null)" != "$installed_script" ]; then
     printf -v run '%q' "$installed_script"
     path_hint="
 To run it by name, add this line to ~/.zshrc and open a new terminal:
   export PATH=\"\$HOME/.local/bin:\$PATH\""
   fi
-  cat <<TEXT
+  cat << TEXT
 
 Installed.
   script   $installed_script
@@ -135,8 +135,8 @@ TEXT
 check_requirements() {
   [ "$(uname)" = "Darwin" ] || fail "macOS only."
   on_agent_path gh || fail "Install the GitHub CLI with Homebrew first, so the agent finds it: brew install gh"
-  PATH=$agent_path gh auth status >/dev/null 2>&1 || fail "Log in first: gh auth login"
-  command -v brew >/dev/null || fail "Homebrew is missing: see https://brew.sh"
+  PATH=$agent_path gh auth status > /dev/null 2>&1 || fail "Log in first: gh auth login"
+  command -v brew > /dev/null || fail "Homebrew is missing: see https://brew.sh"
 }
 
 check_settings
@@ -144,10 +144,10 @@ check_requirements
 brew_install_missing jq
 brew_install_missing terminal-notifier
 # macOS shows no notification from terminal-notifier until LaunchServices knows the app.
-app="$(brew --prefix terminal-notifier 2>/dev/null)/terminal-notifier.app"
+app="$(brew --prefix terminal-notifier 2> /dev/null)/terminal-notifier.app"
 if [ -d "$app" ]; then
   /System/Library/Frameworks/CoreServices.framework/Frameworks/LaunchServices.framework/Support/lsregister -f "$app"
-  open -g "$app" --args -title "gh-review-notify" -message "Installing" >/dev/null 2>&1 || true
+  open -g "$app" --args -title "gh-review-notify" -message "Installing" > /dev/null 2>&1 || true
 fi
 prepare_log_file
 copy_script
@@ -157,7 +157,7 @@ echo "Reading your pull requests..."
 # The agent isn't loaded yet, so the reason prints here and the log stays empty.
 "$installed_script" || fail "The first run failed. The reason is above."
 
-launchctl bootout "gui/$(id -u)/$agent_label" 2>/dev/null || true
+launchctl bootout "gui/$(id -u)/$agent_label" 2> /dev/null || true
 launchctl bootstrap "gui/$(id -u)" "$agent_plist"
 "$installed_script" --test
 print_summary
