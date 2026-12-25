@@ -289,17 +289,18 @@ notification shows each one as it arrives.
   standalone `install.sh` from them. Preserve the existing installation URL,
   local and remote source selection, launchd setup and private log behavior.
   Do not relax the source-line check or change the notification executable.
-- [ ] RN-SEC-LOG-01: Split the installer source and verify the build.
-- [ ] RN-SEC-LOG-02: Verify main lint, installer E2E tests and release.
+- [x] RN-SEC-LOG-01: Split the installer source and verify the build.
+- [x] RN-SEC-LOG-02: Verify main lint, installer E2E tests and release.
 
 **RN-SEC-LOG-01 acceptance:** source modules have at most 100 lines; the
 standalone output does not exceed the pre-regression 163-line baseline;
 the existing installer regression tests still exercise the generated file.
 
-**RN-SEC-LOG-01 evidence:** implemented in PR #98. Four source modules
-(33, 31, 46, 49 lines), standalone output 160 lines, and the build check
-covers both generated scripts. The existing installer regression suite
-still targets `install.sh`; execution remains pending.
+**RN-SEC-LOG-01 evidence:** implemented in [PR #98](https://github.com/workbench-soft/gh-review-notify/pull/98).
+Four source modules (32, 31, 46 and 53 lines) build a standalone output of 163
+lines. `scripts/build.sh --check` in lint covers both generated scripts, and the
+installer regression suite runs `install.sh`. Both passed on main at `b198689`
+([Checks](https://github.com/workbench-soft/gh-review-notify/actions/runs/49968980807)).
 
 **RN-SEC-LOG-02 acceptance:** the release workflow publishes a revision
 containing the fix.
@@ -312,6 +313,8 @@ file, symlink rejection and content-preservation assertions.
 [Checks after PR #100](https://github.com/workbench-soft/gh-review-notify/actions/runs/49627748386)
 passed Source Lines, bundle verification, markdownlint, ShellCheck and shfmt.
 Oxfmt reported this specification as the sole formatting failure; E2E and
-release were skipped. This follow-up separates the checklist from its evidence
-without changing acceptance. Next: verify main lint, E2E and publication;
-reconcile the workspace specification register.
+release were skipped then. Since then lint and E2E passed on main at `b198689`
+([Checks](https://github.com/workbench-soft/gh-review-notify/actions/runs/49968980807)),
+and [Release](https://github.com/workbench-soft/gh-review-notify/actions/runs/49964698003)
+published [v2026.12.17.3](https://github.com/workbench-soft/gh-review-notify/releases/tag/v2026.12.17.3)
+from `89fe1eb`, which contains PR #98 and PR #100.
