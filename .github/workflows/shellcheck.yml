@@ -34,8 +34,8 @@ jobs:
           fetch-depth: 0
           persist-credentials: false
       # mise.toml pins jq, shellcheck, shfmt and oxfmt.
-      - uses: jdx/mise-action@7e2b3c3d1450331892809a84e22e30e3f52c1e92 # v5.5.0
-      - uses: workbench-soft/ci/actions/source-lines@e923a4c279ce53ef4a9409a84b40e7b12847b361 # Reviewed shared guard
+      - uses: jdx/mise-action@409a78585f16b1cb5a75497118d8054c35839b01 # v5.6.2
+      - uses: workbench-soft/ci/actions/source-lines@277af02cdeaf0e6b97389034471dc22a5b869069 # Reviewed shared guard
         with:
           setup-tools: "false"
       - run: mise run lint
