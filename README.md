@@ -150,6 +150,10 @@ Reinstalling starts with a fresh history. Homebrew dependencies stay installed.
 gh api -H 'Accept: application/vnd.github.raw' repos/workbench-soft/gh-review-notify/contents/uninstall.sh | bash
 ```
 
+If a file cannot be removed, the command reports the error and returns a
+failure status. It still attempts the other removals. Fix the reported file
+error and run the uninstall command again.
+
 ## No notifications?
 
 Run these commands even if the install folder is missing from your `PATH`:

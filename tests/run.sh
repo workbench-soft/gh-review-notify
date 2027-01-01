@@ -31,6 +31,7 @@ export NOW=1761739200 # 2025-10-29T12:00:00Z
 unset GH_REVIEW_NOTIFY_DAYS GH_REVIEW_NOTIFY_BOTS
 
 bash "$tests/preview-text.sh"
+bash "$tests/uninstall-result.sh"
 
 run() { # fixture set, arguments
   : > "$GH_CALLS"

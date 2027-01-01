@@ -91,10 +91,14 @@ flowchart TD
 ## Uninstall
 
 1. The person runs the `gh api ... uninstall.sh` one-liner.
-2. The agent stops, and the script, plist, cache and log go away.
+2. The script attempts to stop the agent and remove the script, plist, cache and log.
+3. If a removal fails, the command reports the error and exits nonzero. Fix the
+   reported file error and run the uninstall command again.
 
 ```mermaid
 flowchart LR
-  run[Run the uninstall one-liner] --> stop[Agent unloads]
-  stop --> clean[Script, plist, cache, log deleted]
+  run[Run the uninstall one-liner] --> stop[Try to unload agent]
+  stop --> clean{All file removals succeed?}
+  clean -- yes --> done[Removed]
+  clean -- no --> retry[Fix reported file error and retry]
 ```
