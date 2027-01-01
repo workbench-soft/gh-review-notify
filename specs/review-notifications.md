@@ -318,3 +318,12 @@ release were skipped then. Since then lint and E2E passed on main at `b198689`
 and [Release](https://github.com/workbench-soft/gh-review-notify/actions/runs/49964698003)
 published [v2026.12.17.3](https://github.com/workbench-soft/gh-review-notify/releases/tag/v2026.12.17.3)
 from `89fe1eb`, which contains PR #98 and PR #100.
+
+### 2026-12-14 Report failed uninstall file removal
+
+- **Why** a failed removal currently ends with a success message and exit code 0.
+- **Acceptance** a failed file removal returns nonzero, suppresses the success
+  message and still attempts other removals. Retrying succeeds after the file
+  error is resolved. Repeated removal of absent files stays successful.
+- **Scope** the existing best-effort agent unload behavior is unchanged.
+- **Docs** README, feature docs, user flows and changelog.
