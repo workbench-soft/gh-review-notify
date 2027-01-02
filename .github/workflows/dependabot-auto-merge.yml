@@ -2,9 +2,9 @@ name: Dependabot auto-merge
 
 on:
   workflow_run:
-    workflows: ['Dependabot checks']
+    workflows: ["Dependabot checks"]
     types: [completed]
-    branches: ['dependabot/**']
+    branches: ["dependabot/**"]
 
 permissions:
   contents: write
