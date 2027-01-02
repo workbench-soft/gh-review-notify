@@ -26,6 +26,17 @@ release before, so a reader sees what changed without reading the log.
 
 ## Changes
 
+### 2027-01-02 Dependabot checks (DB02)
+
+[Shared CI plan DB02](https://github.com/workbench-soft/ci/blob/main/specs/shared-workflows.md#2027-01-02-dependabot-only-pre-merge-checks-and-recovery).
+
+- [ ] DB02-gh-review-notify: run the existing macOS lint and E2E suite on
+  same-repository Dependabot PRs with read-only permissions. The trusted
+  callback requires signed metadata, green checks and the exact head. Ordinary
+  PRs keep the existing branch-check switch. Dispatch shellcheck and Release
+  after merging. State: implementation prepared; hosted validation, a real
+  automated merge, main check and release remain to verify.
+
 ### 2026-12-17 Publish releases independently of Checks
 
 REL02 in the [workspace rollout](https://github.com/workbench-soft/workspace/blob/main/specs/release-check-independence.md)
