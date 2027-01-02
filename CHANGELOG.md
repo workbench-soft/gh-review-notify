@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- **CI** verify Dependabot updates with the full macOS lint and notification tests before automatic merge.
+
 - **Uninstall** Report a failed removal and let the user retry.
 
 - **Checks** the number check of the installer settings takes one line, so `install.sh` is back at its earlier size.
